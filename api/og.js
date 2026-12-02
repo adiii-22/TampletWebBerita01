@@ -59,7 +59,7 @@ async function fetchArticleBySlug(slug) {
 async function fetchSiteSettings() {
   const rows = await fetchSupabase(
     'twb01_site_settings',
-    'id=eq.default&select=media_name,logo_url&limit=1'
+    'id=eq.default&select=media_name,logo_url,primary_color,accent_color&limit=1'
   );
   return rows[0] || null;
 }
@@ -141,6 +141,19 @@ module.exports = async function handler(req, res) {
       : '/assets/logo-mip.jpg?v=2';
     if (activeLogoRel !== '/assets/logo-mip.jpg?v=2') {
       html = html.split('/assets/logo-mip.jpg?v=2').join(escapeHtmlAttr(activeLogoRel));
+    }
+
+    if (settings && /^#[0-9a-fA-F]{6}$/.test(String(settings.primary_color || '').trim()) && /^#[0-9a-fA-F]{6}$/.test(String(settings.accent_color || '').trim())) {
+      const pCol = settings.primary_color.trim();
+      const aCol = settings.accent_color.trim();
+      html = html.replace(
+        '</head>',
+        `<style id="sr-ssr-theme">:root{--sr-primary:${pCol};--sr-accent:${aCol};}</style>\n</head>`
+      );
+    }
+    if (settings && typeof settings.media_name === 'string' && settings.media_name.trim()) {
+      html = html.split('<span class="sr-dynamic-media-name">Media Info Publik</span>')
+        .join(`<span class="sr-dynamic-media-name">${escapeHtmlAttr(settings.media_name.trim())}</span>`);
     }
 
     res.statusCode = 200;
