@@ -1,0 +1,57 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "echo skip",
+  "buildCommand": "",
+  "outputDirectory": "public",
+  "functions": {
+    "api/og.js": {
+      "includeFiles": "{templates/index.html,data/db.json}"
+    },
+    "api/local-api.js": {
+      "includeFiles": "data/db.json"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/local-api/:path*",
+      "destination": "/api/local-api"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/",
+      "destination": "/api/og"
+    },
+    {
+      "source": "/:path*",
+      "destination": "/api/og"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/supabase-config.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(wp-content|wp-includes)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

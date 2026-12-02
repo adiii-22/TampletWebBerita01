@@ -1,0 +1,3184 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Redaksi — Media Info Publik</title>
+  <link rel="icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
+  <link rel="shortcut icon" type="image/jpeg" href="/assets/logo-mip.jpg?v=2" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="/assets/local-db-client.js?v=1"></script>
+  <script src="/assets/supabase-config.js?v=2"></script>
+  <style>
+    :root {
+      --bg: #F5F5F5;
+      --card: #FFFFFF;
+      --navy: #780000;
+      --deep-navy: #5A0000;
+      --gold: #C00000;
+      --gold-hover: #9E0000;
+      --text: #333333;
+      --muted: #666666;
+      --border: #E0E0E0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--navy);
+      border-bottom: 3px solid var(--gold);
+      color: #FFFFFF;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+    .brand img { height: 42px; width: auto; border-radius: 4px; background: #FFFFFF; padding: 2px; }
+    .brand strong { font-size: 16px; display: block; }
+    .brand span { font-size: 12px; color: #FFD6D6; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 4px;
+      border: 1px solid var(--gold);
+      background: var(--gold);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
+    .btn-outline {
+      background: transparent;
+      color: #FFFFFF;
+      border-color: rgba(255,255,255,0.4);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); border-color: #FFFFFF; color: #FFFFFF; }
+    .btn-danger {
+      background: #991b1b;
+      border-color: #991b1b;
+      color: #fff;
+    }
+    .btn-danger:hover { background: #7f1d1d; border-color: #7f1d1d; }
+    main { max-width: 1120px; margin: 28px auto; padding: 0 18px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      padding: 24px;
+      margin-bottom: 22px;
+    }
+    h1, h2, h3 { color: var(--navy); margin-top: 0; letter-spacing: -0.015em; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    .cat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cat-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border: 1px solid #E5E7EB;
+      background: #F3F4F6;
+      color: #4B5563;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      margin: 0;
+      transition: all 0.15s ease;
+      border-radius: 2px;
+      user-select: none;
+    }
+    .cat-chip input[type="checkbox"] {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+      margin: 0;
+      pointer-events: none;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="password"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 12px;
+      color: var(--text);
+      background: #fff;
+      margin-bottom: 18px;
+      font-family: inherit;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="password"]:focus, input[type="date"]:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(192, 0, 0, 0.12);
+    }
+    textarea { min-height: 250px; font-size: 13.5px; line-height: 1.7; resize: vertical; overflow-y: hidden; }
+    #art-title {
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 14px;
+      min-height: 70px;
+      line-height: 1.4;
+      resize: vertical;
+      overflow-y: hidden;
+    }
+    .meta-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 540px) {
+      .meta-row { grid-template-columns: 1fr; gap: 0; }
+    }
+    .detail-editor-title {
+      width: 100%;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 0 10px 0 !important;
+      box-shadow: none !important;
+      font-size: 21px !important;
+      font-weight: 700 !important;
+      line-height: 1.3 !important;
+      color: #333333 !important;
+      min-height: 36px !important;
+      resize: none !important;
+      overflow-y: hidden !important;
+      background: transparent !important;
+    }
+    .detail-editor-date {
+      width: auto !important;
+      border: none !important;
+      padding: 0 !important;
+      margin: 0 0 14px 0 !important;
+      box-shadow: none !important;
+      font-size: 12px !important;
+      color: #666666 !important;
+      background: transparent !important;
+      cursor: pointer;
+    }
+    .detail-editor-author {
+      width: 220px !important;
+      max-width: 100% !important;
+      border: none !important;
+      border-bottom: 1px dashed #D1D5DB !important;
+      border-radius: 0 !important;
+      padding: 1px 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      color: #333333 !important;
+      background: transparent !important;
+    }
+    .detail-editor-content {
+      width: 100%;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      margin: 0 0 20px 0 !important;
+      box-shadow: none !important;
+      font-size: 13.5px !important;
+      line-height: 1.7 !important;
+      color: #333333 !important;
+      min-height: 220px !important;
+      resize: vertical;
+      overflow-y: hidden !important;
+      background: transparent !important;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 28px;
+      overflow-y: auto;
+    }
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      border-radius: 8px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-float-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 3;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #E5E7EB;
+      background: #F3F4F6;
+      color: #333333;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .modal-float-close:hover { background: #E5E7EB; color: #111827; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .modal-head strong { font-size: 14px; letter-spacing: 0.3px; }
+    .modal-close {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: #FFFFFF;
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .modal-body {
+      padding: 26px 36px;
+      flex: 1 1 auto;
+    }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid #EAEAEA;
+      background: #FAFAFA;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .preview-wrap { margin-bottom: 20px; }
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 260px;
+      padding: 36px 20px;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 6px;
+      background: #F8FAFC;
+      color: #475569;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .dropzone:hover,
+    .dropzone.is-dragover {
+      border-color: var(--gold);
+      background: #FFF5F5;
+      color: var(--navy);
+    }
+    .dropzone-link {
+      color: #2563EB;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+    .preview-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .preview-item {
+      position: relative;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #F5F5F5;
+    }
+    .preview-item img {
+      width: 100%;
+      max-height: 420px;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(153, 27, 27, 0.9);
+      color: #FFFFFF;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .alert {
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      background: #fffbeb;
+      color: var(--navy);
+    }
+    .alert.error { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .alert.success { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+    #articles-list-card { padding: 16px 20px; }
+    #articles-list-card h2 { font-size: 16px; margin-bottom: 10px; }
+    .article-item {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #FAFAFA;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .article-item:hover {
+      border-color: var(--navy);
+      background: #FFFFFF;
+    }
+    .article-thumb,
+    .article-thumb-empty {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .article-thumb-empty {
+      background: #E2E8F0;
+      color: #64748B;
+      font-size: 9px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .article-info { flex: 1; min-width: 0; }
+    .article-item h4 {
+      margin: 0;
+      color: var(--navy);
+      font-size: 9.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .article-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .cat-chip:hover { border-color: var(--navy); background: #FFF5F5; color: var(--navy); }
+    .cat-chip:has(input:checked) {
+      background: #780000;
+      border-color: #780000;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(120, 0, 0, 0.25);
+    }
+    .headline-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #FAFAFA;
+      margin-bottom: 20px;
+      cursor: pointer;
+    }
+    .headline-box:has(input:checked) {
+      background: #FFF1F2;
+      border-color: var(--gold);
+    }
+    .headline-box input { width: auto; margin: 0; accent-color: var(--gold); }
+    .headline-box strong { display: block; font-size: 13px; color: var(--navy); }
+    .headline-box small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+    .list-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .list-toolbar input[type="text"],
+    .list-toolbar select {
+      margin-bottom: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .list-toolbar input[type="text"] { flex: 1 1 160px; }
+    .list-toolbar select { flex: 0 0 150px; }
+    .articles-scroll {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: #FEE2E2;
+      color: #991B1B;
+      margin-right: 4px;
+      margin-bottom: 3px;
+    }
+    .badge-pill.is-hl { background: var(--navy); color: #FFFFFF; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+    .btn-ghost {
+      background: #F3F4F6;
+      border-color: #D1D5DB;
+      color: #333333;
+    }
+    .btn-ghost:hover { background: #E5E7EB; border-color: #9CA3AF; }
+    @media (max-width: 640px) {
+      main { padding: 14px 10px 48px; }
+      .card, .card.sticky-form { padding: 16px !important; border-radius: 10px; }
+      body.is-embed .card.sticky-form { padding: 8px 14px 16px !important; }
+      .detail-editor-title { font-size: 17px !important; }
+      .detail-editor-meta { gap: 8px; font-size: 12px !important; }
+      .detail-editor-author { width: 100% !important; max-width: 100% !important; }
+      .dropzone { min-height: 180px; padding: 14px; }
+      .dropzone-link { font-size: 14px; }
+      .detail-editor-body { min-height: 220px; font-size: 14px; }
+      .cat-dropdown { width: 100%; }
+      .cat-dropdown-menu { min-width: 100%; }
+      .form-actions { flex-direction: column; align-items: stretch; }
+      .form-actions .btn { width: 100%; text-align: center; }
+      .list-toolbar { gap: 8px; }
+      .list-toolbar input, .list-toolbar select { flex: 1 1 100%; width: 100%; }
+      .article-actions { width: 100%; justify-content: flex-start !important; flex-wrap: wrap; }
+      .modal-backdrop { padding: 14px 18px; }
+      .modal-body { padding: 18px 22px; }
+      .modal-foot { padding: 12px 14px; flex-wrap: wrap; }
+      .modal-foot .btn { flex: 1 1 auto; }
+      .toast-container { left: 12px; right: 12px; bottom: 12px; }
+      .toast { max-width: 100%; }
+    }
+    .hidden { display: none !important; }
+    body.is-embed { background: transparent; }
+    body.is-embed header { display: none !important; }
+    body.is-embed main { max-width: 100%; margin: 0 auto; padding: 0; }
+    body.is-embed .card, body.is-embed .card.sticky-form { border: none !important; border-radius: 0 !important; box-shadow: none !important; margin-bottom: 0 !important; background: transparent !important; padding: 10px 24px 24px !important; }
+    @media (max-width: 640px) { body.is-embed .card.sticky-form { padding: 8px 14px 16px !important; } }
+    body.is-embed .iphone-mockup-outer,
+    body.is-embed #site-settings-card,
+    body.is-embed #articles-list-card,
+    body.is-embed #redaksi-admin-card { display: none !important; }
+    body:not(.is-embed):not(.is-editing) #editor-form-card { display: none !important; }
+    .red-group-box { border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 14px; background: #FAFAFA; }
+    .red-group-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .red-group-head h3 { margin: 0; font-size: 14px; color: var(--navy); }
+    .red-inline-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 10px; }
+    .red-inline-field { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; }
+    .red-inline-field label { margin: 0; font-size: 11px; color: #555555; font-weight: 600; }
+    .red-inline-add input, .red-inline-add select { width: 100%; flex: 1 1 150px; margin-bottom: 0; padding: 7px 10px; font-size: 12.5px; }
+    .red-table-wrap { overflow-x: auto; background: #FFFFFF; border: 1px solid var(--border); border-radius: 4px; }
+    .red-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .red-table th, .red-table td { padding: 8px 10px; border-bottom: 1px solid #F0F0F0; text-align: left; vertical-align: middle; }
+    .red-table th { background: #F5F5F5; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: #555555; }
+    .red-table tr:last-child td { border-bottom: none; }
+    .red-table td input, .red-table td select { margin-bottom: 0; padding: 5px 8px; font-size: 12.5px; }
+    .red-table-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+    @media (max-width: 640px) {
+      .red-group-box { padding: 10px; }
+      .red-inline-add { flex-direction: column; align-items: stretch; }
+      .red-inline-field, .red-inline-add > input, .red-inline-add > button[type="submit"] { flex: 1 1 100%; width: 100%; }
+      .red-table-wrap { overflow-x: visible; }
+      .red-table thead { display: none; }
+      .red-table, .red-table tbody, .red-table tr, .red-table td { display: block; width: 100%; }
+      .red-table tr { padding: 10px; border-bottom: 2px solid #E5E7EB; }
+      .red-table tr:last-child { border-bottom: none; }
+      .red-table td { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed #F0F0F0; text-align: right; word-break: break-word; }
+      .red-table td[data-label]::before { content: attr(data-label); font-size: 11px; font-weight: 700; text-transform: uppercase; color: #666666; text-align: left; flex-shrink: 0; }
+      .red-table td:last-child { border-bottom: none; padding-top: 8px; justify-content: flex-end; }
+      .red-table td:last-child::before { display: none; }
+      .red-table td input, .red-table td select { width: 62%; text-align: left; }
+      .red-table-simple tr { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .red-table-simple td { width: auto; flex: 1 1 auto; border-bottom: none; padding: 0; text-align: left; justify-content: flex-start; }
+      .red-table-simple td:last-child { flex: 0 0 auto; padding-top: 0; justify-content: flex-end; }
+      .red-table-simple td input { width: 100%; }
+    }
+    body.is-embed.modal-open main { display: none !important; }
+    body.is-embed.modal-open .modal-backdrop {
+      position: static !important;
+      inset: auto !important;
+      display: block !important;
+      background: transparent !important;
+      padding: 4px 0 16px !important;
+      overflow: visible !important;
+    }
+    body.is-embed.modal-open .modal-card {
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      border: 1px solid #E5E7EB !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
+    }
+    /* Pengaturan Tampilan Media */
+    #site-settings-card, #about-settings-card { grid-column: 1 / -1; }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .settings-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .logo-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .logo-preview-box {
+      width: 112px;
+      height: 54px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .logo-preview-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    .color-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-input-row input[type="color"] {
+      width: 44px;
+      height: 36px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #FFFFFF;
+      cursor: pointer;
+      margin-bottom: 0;
+    }
+    .color-input-row input[type="text"] {
+      margin-bottom: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      text-transform: uppercase;
+    }
+    .theme-presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: 8px 6px;
+      margin-bottom: 12px;
+    }
+    .theme-preset-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 2px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.2;
+      transition: transform 0.12s ease, color 0.15s ease;
+    }
+    .theme-preset-btn:hover {
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .theme-preset-btn:hover .theme-preset-swatch {
+      border-color: #9CA3AF;
+    }
+    .theme-preset-btn.is-active {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .theme-preset-swatch {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid #D1D5DB;
+      background-clip: content-box !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .theme-preset-btn.is-active .theme-preset-swatch {
+      border-color: var(--navy);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+    .theme-preset-btn.is-active .theme-preset-swatch::after {
+      content: '';
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.35));
+    }
+    .iphone-mockup-outer {
+      grid-column: 1 / -1;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 4px;
+      padding: 8px;
+      border-radius: 40px;
+      background: linear-gradient(145deg, #2d2d32, #121215);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2), inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+      position: relative;
+    }
+    .iphone-hw-btn {
+      position: absolute;
+      width: 3px;
+      background: linear-gradient(180deg, #4b4b52, #26262b, #3f3f46);
+      pointer-events: none;
+    }
+    .iphone-hw-btn.left {
+      left: -3px;
+      border-radius: 2px 0 0 2px;
+      box-shadow: -1px 0 2px rgba(0,0,0,0.35);
+    }
+    .iphone-hw-btn.right {
+      right: -3px;
+      border-radius: 0 2px 2px 0;
+      box-shadow: 1px 0 2px rgba(0,0,0,0.35);
+    }
+    .iphone-hw-action { top: 96px; height: 22px; }
+    .iphone-hw-vol-up { top: 134px; height: 40px; }
+    .iphone-hw-vol-down { top: 184px; height: 40px; }
+    .iphone-hw-power { top: 146px; height: 58px; }
+    .iphone-hw-camera { bottom: 130px; height: 42px; }
+    .iphone-mockup-screen {
+      border-radius: 33px;
+      overflow: hidden;
+      background: #0F1624;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      aspect-ratio: 9 / 19.5;
+      display: flex;
+      flex-direction: column;
+    }
+    .iphone-statusbar {
+      background: #FFFFFF;
+      padding: 8px 18px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      color: #111827;
+      flex-shrink: 0;
+    }
+    .iphone-dynamic-island {
+      width: 78px;
+      height: 18px;
+      border-radius: 999px;
+      background: #09090B;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 6px;
+    }
+    .iphone-dynamic-island::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1E293B;
+    }
+    .iphone-home-indicator {
+      background: #0B111C;
+      padding: 5px 0 7px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .iphone-home-indicator span {
+      width: 108px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.45);
+      display: block;
+    }
+    .media-live-preview {
+      border: none;
+      border-radius: 0;
+      overflow: hidden;
+      margin-bottom: 0;
+      background: #780000;
+      padding: 0 10px 6px;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-live-preview-top {
+      background: #FFFFFF;
+      padding: 7px 12px;
+      margin: 0 -10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid #F0F0F0;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    .media-live-preview-brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      color: #1F2937;
+      min-width: 0;
+    }
+    .media-live-preview-brand img {
+      height: 38px;
+      width: auto;
+      max-width: 112px;
+      object-fit: contain;
+      display: block;
+      flex-shrink: 0;
+    }
+    .media-live-preview-right {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+    .media-live-preview-search {
+      display: flex;
+      align-items: center;
+      height: 24px;
+    }
+    .media-live-preview-search span.search-input {
+      height: 24px;
+      line-height: 22px;
+      padding: 0 6px;
+      border: 1px solid #E0E0E0;
+      border-right: none;
+      border-radius: 3px 0 0 3px;
+      background: #F5F5F5;
+      color: #777777;
+      font-size: 9.5px;
+      min-width: 66px;
+    }
+    .media-live-preview-search span.search-btn {
+      height: 24px;
+      padding: 0 7px;
+      background: #C00000;
+      color: #FFFFFF;
+      border-radius: 0 3px 3px 0;
+      font-size: 9.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .media-live-preview-menu-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 3px;
+      background: #C00000;
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .media-live-preview-nav {
+      margin: 0 -10px;
+      padding: 0 12px;
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: normal;
+      display: flex;
+      align-items: stretch;
+      gap: 2px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .media-live-preview-nav > span {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 7px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .media-live-preview-nav > span.is-home-active {
+      background: #780000;
+      border-bottom: 2px solid #FFFFFF;
+      padding: 6px 11px;
+    }
+    .media-live-preview-nav > span.mlp-nav-arrow {
+      margin-left: auto;
+      padding: 6px 2px 6px 8px;
+      opacity: 0.92;
+      flex-shrink: 0;
+    }
+    .mlp-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.5px;
+      color: rgba(255,255,255,0.92);
+      padding: 2px 0 0;
+    }
+    .mlp-top-ads {
+      position: relative;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin: 6px -10px 0;
+      padding: 0 10px;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      flex-shrink: 0;
+    }
+    .mlp-top-ads::-webkit-scrollbar { display: none; }
+    .mlp-top-ad-box {
+      flex: 0 0 36%;
+      background: #FFFFFF;
+      border: none;
+      border-radius: 4px;
+      aspect-ratio: 16 / 9;
+      scroll-snap-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #64748B;
+      overflow: hidden;
+    }
+    .mlp-top-ad-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .top-ads-admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .top-ad-admin-item {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px;
+      background: #FAFAFA;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .top-ad-admin-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #FFFFFF;
+      border: 1px dashed #CBD5E1;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      overflow: hidden;
+    }
+    .top-ad-admin-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .top-ad-admin-actions {
+      display: flex;
+      gap: 4px;
+    }
+    .top-ad-admin-actions button {
+      flex: 1;
+      padding: 4px 6px;
+      font-size: 10.5px;
+    }
+    .media-live-preview-body {
+      padding: 6px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      justify-content: flex-start;
+    }
+    .mlp-skel-card {
+      background: #FFFFFF;
+      border-radius: 3px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mlp-skel-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 7px;
+    }
+    .mlp-skel-img {
+      background: #E2E8F0;
+      border-radius: 3px;
+      height: 44px;
+    }
+    .mlp-skel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      justify-content: center;
+    }
+    .mlp-skel-bar {
+      height: 6px;
+      border-radius: 3px;
+      background: #E2E8F0;
+    }
+    .mlp-skel-bar.w-90 { width: 90%; }
+    .mlp-skel-bar.w-70 { width: 70%; }
+    .mlp-skel-bar.w-50 { width: 50%; }
+    .mlp-skel-list-item {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      padding-top: 5px;
+      border-top: 1px solid #F1F5F9;
+    }
+    .mlp-skel-thumb {
+      width: 40px;
+      height: 24px;
+      border-radius: 3px;
+      background: #E2E8F0;
+      flex-shrink: 0;
+    }
+    .media-live-preview-footer {
+      margin: 0 -10px -6px;
+      padding: 10px 14px 0;
+      background: #0F1624;
+      color: #CBD5E1;
+      border-top: 3px solid #C00000;
+      font-size: 8.5px;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .mlp-footer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding-bottom: 8px;
+    }
+    .mlp-footer-logo {
+      height: 32px;
+      width: auto;
+      max-width: 132px;
+      object-fit: contain;
+      background: #FFFFFF;
+      padding: 3px 5px;
+      border-radius: 2px;
+      margin-bottom: 5px;
+      display: block;
+    }
+    .mlp-footer-desc {
+      margin: 0 0 5px;
+      color: #94A3B8;
+      font-size: 8px;
+      line-height: 1.35;
+    }
+    .mlp-footer-accent {
+      width: 34px;
+      height: 2px;
+      background: #C00000;
+      margin-bottom: 6px;
+    }
+    .mlp-footer-col-title {
+      margin: 0 0 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+    .mlp-footer-col-line {
+      width: 24px;
+      height: 2px;
+      background: #C00000;
+      margin-bottom: 6px;
+    }
+    .mlp-footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: rgba(255,255,255,0.85);
+      font-size: 9px;
+    }
+    .mlp-footer-links.two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 8px;
+    }
+    .mlp-footer-copy {
+      margin: 0 -14px;
+      padding: 5px 12px;
+      background: rgba(0,0,0,0.22);
+      font-size: 7.5px;
+      color: rgba(255,255,255,0.85);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .mlp-footer-grid { grid-template-columns: 1fr; gap: 10px; }
+    }
+    @media (min-width: 960px) {
+      body:not(.is-embed) main {
+        max-width: 1200px;
+      }
+      body:not(.is-embed) .grid-2 {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 22px;
+        align-items: start;
+      }
+      body:not(.is-embed) .grid-2 > .card {
+        margin-bottom: 0;
+      }
+      body:not(.is-embed) .iphone-mockup-outer {
+        grid-column: 1 / -1;
+        grid-row: 1;
+        position: static;
+        margin: 0 auto 4px;
+      }
+      body:not(.is-embed) #site-settings-card {
+        grid-column: 1 / -1;
+        grid-row: 2;
+      }
+      body:not(.is-embed) .top-ads-admin-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      body:not(.is-embed) #editor-form-card {
+        grid-column: 1 / span 6;
+        grid-row: 3;
+      }
+      body:not(.is-embed) #articles-list-card {
+        grid-column: 7 / span 6;
+        grid-row: 3;
+        position: sticky;
+        top: 20px;
+      }
+      body:not(.is-embed) #articles-list-card .articles-scroll {
+        max-height: 620px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="/" class="brand">
+      <div>
+        <strong>Media Info Publik</strong>
+      </div>
+    </a>
+    <div class="header-actions">
+      <a href="/" class="btn btn-outline">Lihat Website</a>
+      <button id="logout-btn" class="btn btn-outline hidden" type="button">Keluar</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="status-box" class="alert hidden"></div>
+
+    <section id="auth-section" class="card hidden" style="max-width: 420px; margin: 40px auto;">
+      <h2>Masuk Admin Redaksi</h2>
+      <form id="login-form">
+        <label for="login-username">Username</label>
+        <input id="login-username" type="text" required autocomplete="username" placeholder="Masukan Username" />
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        <button class="btn" type="submit" style="width: 100%;">Masuk</button>
+      </form>
+    </section>
+
+    <section id="dashboard-section" class="hidden">
+      <div class="grid-2">
+        <div class="iphone-mockup-outer" aria-label="Pratinjau Tampilan Media iPhone 18 Pro Max">
+            <span class="iphone-hw-btn left iphone-hw-action" aria-hidden="true"></span>
+            <span class="iphone-hw-btn left iphone-hw-vol-up" aria-hidden="true"></span>
+            <span class="iphone-hw-btn left iphone-hw-vol-down" aria-hidden="true"></span>
+            <span class="iphone-hw-btn right iphone-hw-power" aria-hidden="true"></span>
+            <span class="iphone-hw-btn right iphone-hw-camera" aria-hidden="true"></span>
+            <div class="iphone-mockup-screen">
+              <div class="iphone-statusbar" aria-hidden="true">
+                <span>09:41</span>
+                <span class="iphone-dynamic-island"></span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">
+                  <svg width="11" height="9" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="0.5"/><rect x="4" y="5.5" width="3" height="6.5" rx="0.5"/><rect x="8" y="3" width="3" height="9" rx="0.5"/><rect x="12" y="0" width="3" height="12" rx="0.5"/></svg>
+                  <svg width="15" height="9" viewBox="0 0 22 12" fill="none"><rect x="1" y="1" width="17" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="3" width="13" height="6" rx="1" fill="currentColor"/><rect x="19" y="4" width="2" height="4" rx="0.5" fill="currentColor"/></svg>
+                </span>
+              </div>
+              <div id="preview-bar-wrap" class="media-live-preview" style="background:#780000;">
+            <div id="preview-bar-top" class="media-live-preview-top">
+              <div class="media-live-preview-brand">
+                <img id="preview-bar-logo" src="/assets/logo-mip.jpg?v=2" alt="Logo Preview" />
+              </div>
+              <div class="media-live-preview-right">
+                <div class="media-live-preview-search">
+                  <span class="search-input">Cari berita...</span>
+                  <span id="preview-search-btn" class="search-btn" style="background:#C00000;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    Cari
+                  </span>
+                </div>
+                <span id="preview-menu-btn" class="media-live-preview-menu-btn" style="background:#C00000;" aria-hidden="true">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </span>
+              </div>
+            </div>
+            <div id="preview-bar-nav" class="media-live-preview-nav" style="background:#C00000;">
+              <span id="preview-nav-home" class="is-home-active" aria-label="Home" style="background:#780000;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:block;"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg></span>
+              <span>Terbaru</span>
+              <span>Kabar Daerah</span>
+              <span>Opini</span>
+              <span>Nasional</span>
+              <span class="mlp-nav-arrow" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+            </div>
+            <div id="mlp-top-ads" class="mlp-top-ads">
+              <div class="mlp-top-ad-box">Iklan 1</div>
+              <div class="mlp-top-ad-box">Iklan 2</div>
+              <div class="mlp-top-ad-box">Iklan 3</div>
+              <div class="mlp-top-ad-box">Iklan 4</div>
+              <div class="mlp-top-ad-box">Iklan 5</div>
+              <div class="mlp-top-ad-box">Iklan 6</div>
+              <div class="mlp-top-ad-box">Iklan 7</div>
+              <div class="mlp-top-ad-box">Iklan 8</div>
+              <div class="mlp-top-ad-box">Iklan 9</div>
+              <div class="mlp-top-ad-box">Iklan 10</div>
+            </div>
+            <div class="media-live-preview-body" aria-hidden="true">
+              <div class="mlp-breadcrumb">
+                <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+                <span>Beranda</span>
+              </div>
+              <div class="mlp-skel-card">
+                <div class="mlp-skel-row">
+                  <div class="mlp-skel-img"></div>
+                  <div class="mlp-skel-stack">
+                    <div class="mlp-skel-bar w-90"></div>
+                    <div class="mlp-skel-bar w-70"></div>
+                    <div class="mlp-skel-bar w-50"></div>
+                  </div>
+                </div>
+                <div class="mlp-skel-list-item">
+                  <div class="mlp-skel-thumb"></div>
+                  <div class="mlp-skel-stack" style="flex:1;">
+                    <div class="mlp-skel-bar w-90"></div>
+                    <div class="mlp-skel-bar w-50"></div>
+                  </div>
+                </div>
+                <div class="mlp-skel-list-item">
+                  <div class="mlp-skel-thumb"></div>
+                  <div class="mlp-skel-stack" style="flex:1;">
+                    <div class="mlp-skel-bar w-70"></div>
+                    <div class="mlp-skel-bar w-50"></div>
+                  </div>
+                </div>
+                <div class="mlp-skel-list-item">
+                  <div class="mlp-skel-thumb"></div>
+                  <div class="mlp-skel-stack" style="flex:1;">
+                    <div class="mlp-skel-bar w-90"></div>
+                    <div class="mlp-skel-bar w-70"></div>
+                  </div>
+                </div>
+                <div class="mlp-skel-list-item">
+                  <div class="mlp-skel-thumb"></div>
+                  <div class="mlp-skel-stack" style="flex:1;">
+                    <div class="mlp-skel-bar w-70"></div>
+                    <div class="mlp-skel-bar w-50"></div>
+                  </div>
+                </div>
+                <div class="mlp-skel-list-item">
+                  <div class="mlp-skel-thumb"></div>
+                  <div class="mlp-skel-stack" style="flex:1;">
+                    <div class="mlp-skel-bar w-90"></div>
+                    <div class="mlp-skel-bar w-50"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div id="preview-footer" class="media-live-preview-footer" style="background:#0F1624;border-top:3px solid #C00000;">
+              <div class="mlp-footer-grid">
+                <div>
+                  <img id="preview-footer-logo" class="mlp-footer-logo" src="/assets/logo-mip.jpg?v=2" alt="Logo Footer" />
+                  <p class="mlp-footer-desc">
+                    Dapatkan informasi terbaru di <span id="preview-footer-media-name">Media Info Publik</span>. Kami menyajikan berita aktual, tajam, dan berimbang dari seluruh Indonesia dan dunia. Baca selengkapnya hari ini!
+                  </p>
+                  <span style="display:inline-block;margin:4px 0 6px;padding:3px 8px;border-radius:3px;background:#C00000;color:#FFFFFF;font-size:8px;font-weight:700;">Gabung Bersama Kami</span>
+                  <div id="preview-footer-accent" class="mlp-footer-accent" style="background:#C00000;"></div>
+                </div>
+              </div>
+              <div id="preview-footer-copy" class="mlp-footer-copy">&copy; 2026 Media Info Publik. Seluruh hak cipta dilindungi.</div>
+            </div>
+          </div>
+          <div class="iphone-home-indicator" aria-hidden="true"><span></span></div>
+            </div>
+          </div>
+
+        <div id="site-settings-card" class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <h2 style="margin:0;">Pengaturan</h2>
+          </div>
+
+          <form id="site-settings-form">
+            <div class="settings-field" style="margin-bottom:14px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+                <label for="set-media-name" style="margin-bottom:0;">Nama Media</label>
+                <span id="set-media-name-count" style="font-size:11px;color:var(--muted);">0/20</span>
+              </div>
+              <input id="set-media-name" type="text" maxlength="20" style="margin-bottom:0;" />
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-whatsapp-number">WhatsApp</label>
+              <input id="set-whatsapp-number" type="text" placeholder="Contoh: 081234567890 atau 6281234567890" style="margin-bottom:0;" />
+            </div>
+
+            <div class="settings-grid">
+              <div class="settings-field">
+                <label>Logo Media</label>
+                <div class="top-ad-admin-item" style="max-width:170px;">
+                  <div class="top-ad-admin-thumb">
+                    <img id="set-logo-preview" src="/assets/logo-mip.jpg?v=2" alt="Preview Logo" style="object-fit:contain;padding:4px;" />
+                  </div>
+                  <div class="top-ad-admin-actions">
+                    <button type="button" id="set-logo-upload-btn" class="btn btn-ghost btn-sm">Ganti</button>
+                    <button type="button" id="set-logo-clear-btn" class="btn btn-ghost btn-sm">Hapus</button>
+                    <input id="set-logo-file" type="file" accept="image/*" style="display:none;" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-field">
+                <label>Sertifikat</label>
+                <div class="top-ad-admin-item" style="max-width:170px;">
+                  <div class="top-ad-admin-thumb">
+                    <img id="set-cert-preview" src="" alt="Preview Sertifikat" class="hidden" style="object-fit:contain;padding:4px;" />
+                    <span id="set-cert-empty">Belum ada</span>
+                  </div>
+                  <div class="top-ad-admin-actions">
+                    <button type="button" id="set-cert-upload-btn" class="btn btn-ghost btn-sm">Upload</button>
+                    <button type="button" id="set-cert-clear-btn" class="btn btn-ghost btn-sm hidden">Hapus</button>
+                    <input id="set-cert-file" type="file" accept="image/*" style="display:none;" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label>Pilih Berita Utama (4 Slot)</label>
+              <div id="headline-slots-admin-grid" class="top-ads-admin-grid"></div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label>Iklan</label>
+              <div id="top-ads-admin-grid" class="top-ads-admin-grid"></div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label>Pilih Warna Tema</label>
+              <div class="theme-presets" id="theme-presets">
+                <button type="button" class="theme-preset-btn is-active" data-primary="#780000" data-accent="#C00000">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#780000 50%,#C00000 50%);"></span>Merah Marun
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#0F172A" data-accent="#1D4ED8">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#0F172A 50%,#1D4ED8 50%);"></span>Biru Navy
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#064E3B" data-accent="#059669">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#064E3B 50%,#059669 50%);"></span>Hijau Zamrud
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#4C1D95" data-accent="#7C3AED">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#4C1D95 50%,#7C3AED 50%);"></span>Ungu Royal
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#7C2D12" data-accent="#EA580C">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#7C2D12 50%,#EA580C 50%);"></span>Oranye Hangat
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#1F2937" data-accent="#374151">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#1F2937 50%,#374151 50%);"></span>Abu Gelap
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#0C4A6E" data-accent="#0284C7">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#0C4A6E 50%,#0284C7 50%);"></span>Biru Samudra
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#134E4A" data-accent="#0D9488">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#134E4A 50%,#0D9488 50%);"></span>Toska
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#365314" data-accent="#4D7C0F">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#365314 50%,#4D7C0F 50%);"></span>Hijau Zaitun
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#1E1B4B" data-accent="#4338CA">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#1E1B4B 50%,#4338CA 50%);"></span>Indigo
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#701A75" data-accent="#C026D3">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#701A75 50%,#C026D3 50%);"></span>Magenta
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#7F1D1D" data-accent="#DC2626">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#7F1D1D 50%,#DC2626 50%);"></span>Merah Terang
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#451A03" data-accent="#B45309">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#451A03 50%,#B45309 50%);"></span>Cokelat Kopi
+                </button>
+                <button type="button" class="theme-preset-btn" data-primary="#09090B" data-accent="#27272A">
+                  <span class="theme-preset-swatch" style="background:linear-gradient(135deg,#09090B 50%,#27272A 50%);"></span>Hitam Elegan
+                </button>
+              </div>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-about-who">Tentang Kami</label>
+              <textarea id="set-about-who" rows="3" style="margin-bottom:0;resize:none;overflow:hidden;min-height:90px;line-height:1.55;"></textarea>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-kode-etik">Kode Etik</label>
+              <textarea id="set-kode-etik" rows="3" style="margin-bottom:0;resize:none;overflow:hidden;min-height:90px;line-height:1.55;"></textarea>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-pedoman-siber">Pedoman Media Siber</label>
+              <textarea id="set-pedoman-siber" rows="3" style="margin-bottom:0;resize:none;overflow:hidden;min-height:90px;line-height:1.55;"></textarea>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-redaksi">Redaksi</label>
+              <textarea id="set-redaksi" rows="3" style="margin-bottom:0;resize:none;overflow:hidden;min-height:90px;line-height:1.55;"></textarea>
+            </div>
+
+            <div class="settings-field" style="margin-bottom:14px;">
+              <label for="set-kontak-pengaduan">Kontak &amp; Pengaduan</label>
+              <textarea id="set-kontak-pengaduan" rows="3" style="margin-bottom:0;resize:none;overflow:hidden;min-height:90px;line-height:1.55;"></textarea>
+            </div>
+
+            <div id="settings-status-box" class="alert hidden" style="margin-bottom:12px;"></div>
+            <button type="submit" id="save-settings-btn" class="btn">Simpan Tampilan Media</button>
+          </form>
+        </div>
+
+        <div id="editor-form-card" class="card sticky-form" style="padding: 28px;">
+          <form id="article-form">
+            <div style="display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-bottom:12px;">
+              <button type="button" id="cancel-edit-btn" class="btn btn-ghost btn-sm hidden">Batal Edit</button>
+              <button type="button" id="preview-btn" class="btn btn-ghost btn-sm" style="border-color:var(--navy);color:var(--navy);"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Lihat</button>
+            </div>
+
+            <div id="photo-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload foto artikel">
+              <svg xmlns="http://www.w3.org/2000/svg" width="56" height="48" viewBox="0 0 36 30" fill="none" aria-hidden="true">
+                <path d="M3 9V4H8M28 4H33V9M3 21V26H8M28 26H33V21" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="8" y="3" width="20" height="15" rx="2" fill="#93C5FD"/>
+                <circle cx="13.5" cy="8.5" r="2" fill="#FFFFFF"/>
+                <path d="M8 16L14 11L18.5 14.5L22.5 11.5L28 16V18H8V16Z" fill="#60A5FA"/>
+              </svg>
+              <span><span class="dropzone-link">Klik disini</span> untuk upload foto</span>
+            </div>
+            <input id="art-image-file" type="file" accept="image/*" multiple style="display:none;" />
+            <div id="photo-preview" class="preview-wrap hidden">
+              <div id="photo-preview-grid" class="preview-grid"></div>
+            </div>
+
+            <div id="detected-title-preview" class="hidden" style="margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--navy);background:#F8FAFC;border-radius:4px;font-size:12px;color:#333333;">
+              <span style="font-size:10px;font-weight:700;text-transform:uppercase;color:#780000;display:block;margin-bottom:2px;">Judul Terdeteksi</span>
+              <strong id="detected-title-text" style="font-size:14px;line-height:1.35;display:block;"></strong>
+            </div>
+            <textarea id="art-content" class="detail-editor-content" required placeholder="Tulis disini"></textarea>
+
+            <div id="submit-status-box" class="alert hidden" style="margin-bottom:12px;"></div>
+            <button class="btn" type="submit" id="submit-btn" style="width:100%;">Publikasikan Berita</button>
+          </form>
+        </div>
+
+        <div id="articles-list-card" class="card">
+          <h2>Daftar Artikel</h2>
+          <div class="list-toolbar">
+            <input type="text" id="filter-search" placeholder="Cari judul atau penulis..." />
+          </div>
+          <div id="articles-list" class="articles-scroll">Memuat data...</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="article-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title-label">
+    <div class="modal-card">
+      <button type="button" id="modal-float-close-btn" class="modal-float-close hidden" aria-label="Tutup">&times;</button>
+      <div id="modal-head" class="modal-head">
+        <strong id="modal-title-label">Artikel</strong>
+        <button type="button" id="modal-close-btn" class="modal-close" aria-label="Tutup">&times;</button>
+      </div>
+      <div id="modal-article-body" class="modal-body"></div>
+      <div id="modal-article-foot" class="modal-foot hidden"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var isEmbed = new URLSearchParams(window.location.search).get('embed') === '1';
+      if (isEmbed) {
+        document.body.classList.add('is-embed');
+      }
+      var ADMIN_EMAIL = 'admin@mediarakyatbersuara.my.id';
+      var MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+      var cfg = window.SUARA_RAKYAT_SUPABASE || {};
+      var url = cfg.url || '';
+      var key = cfg.anonKey || '';
+
+      var statusBox = document.getElementById('status-box');
+      var submitStatusBox = document.getElementById('submit-status-box');
+      var authSection = document.getElementById('auth-section');
+      var dashSection = document.getElementById('dashboard-section');
+      var logoutBtn = document.getElementById('logout-btn');
+      var fileInput = document.getElementById('art-image-file');
+      var previewWrap = document.getElementById('photo-preview');
+
+      function showStatus(msg, type) {
+        statusBox.textContent = msg;
+        statusBox.className = 'alert ' + (type || '');
+        statusBox.classList.remove('hidden');
+        if (submitStatusBox) {
+          submitStatusBox.textContent = msg;
+          submitStatusBox.className = 'alert ' + (type || '');
+          submitStatusBox.classList.remove('hidden');
+        }
+        syncEmbedHeight();
+      }
+
+      if (!url || !key) {
+        showStatus('Konfigurasi Supabase belum tersedia.', 'error');
+        return;
+      }
+
+      var client = window.supabase.createClient(url, key);
+
+      function slugify(text) {
+        return text.toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .trim()
+          .replace(/\s+/g, '-')
+          .slice(0, 80) + '-' + Date.now().toString(36);
+      }
+
+      function validatePhoto(file) {
+        if (!file) return 'Silakan pilih 1 foto.';
+        var isImg = (file.type && file.type.indexOf('image/') === 0) || /\.(jpe?g|png|webp|jfif|heic)$/i.test(file.name || '');
+        if (!isImg) {
+          return 'Format file tidak didukung. Pilih file gambar/foto.';
+        }
+        if (file.size > MAX_FILE_SIZE) {
+          return 'Ukuran foto terlalu besar (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Maksimal 20 MB.';
+        }
+        return null;
+      }
+
+      function compressImageFile(file) {
+        return new Promise(function (resolve) {
+          var reader = new FileReader();
+          reader.onerror = function () { resolve({ file: file, dataUrl: '' }); };
+          reader.onload = function (ev) {
+            var dataUrl = ev.target.result;
+            var img = new Image();
+            img.onerror = function () { resolve({ file: file, dataUrl: dataUrl }); };
+            img.onload = function () {
+              var maxDim = 1280;
+              var w = img.naturalWidth || img.width;
+              var h = img.naturalHeight || img.height;
+              if (!w || !h || (w <= maxDim && h <= maxDim && file.size <= 350 * 1024 && file.type === 'image/jpeg')) {
+                return resolve({ file: file, dataUrl: dataUrl });
+              }
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var outDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+              canvas.toBlob(function (blob) {
+                if (!blob) return resolve({ file: file, dataUrl: outDataUrl });
+                var baseName = (file.name || 'foto').replace(/\.[^.]+$/, '');
+                var newFile = new File([blob], baseName + '.jpg', { type: 'image/jpeg' });
+                resolve({ file: newFile, dataUrl: outDataUrl });
+              }, 'image/jpeg', 0.82);
+            };
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      var existingImages = [];
+      var pendingFiles = [];
+      var previewGrid = document.getElementById('photo-preview-grid');
+      var photoDropzoneEl = document.getElementById('photo-dropzone');
+
+      function renderPhotoGallery() {
+        previewGrid.innerHTML = '';
+        var total = existingImages.length + pendingFiles.length;
+        if (total === 0) {
+          previewWrap.classList.add('hidden');
+          if (photoDropzoneEl) photoDropzoneEl.classList.remove('hidden');
+          return;
+        }
+        previewWrap.classList.remove('hidden');
+        if (photoDropzoneEl) photoDropzoneEl.classList.add('hidden');
+
+        existingImages.forEach(function (src, idx) {
+          var box = document.createElement('div');
+          box.className = 'preview-item';
+          box.innerHTML =
+            '<img src="' + src + '" alt="Foto" />' +
+            '<button type="button" class="preview-del" title="Hapus foto">&times;</button>';
+          box.querySelector('.preview-del').addEventListener('click', function () {
+            existingImages.splice(idx, 1);
+            renderPhotoGallery();
+          });
+          previewGrid.appendChild(box);
+        });
+
+        pendingFiles.forEach(function (entry, idx) {
+          var box = document.createElement('div');
+          box.className = 'preview-item';
+          box.innerHTML =
+            '<img src="' + entry.dataUrl + '" alt="Foto baru" />' +
+            '<button type="button" class="preview-del" title="Hapus foto">&times;</button>';
+          box.querySelector('.preview-del').addEventListener('click', function () {
+            pendingFiles.splice(idx, 1);
+            renderPhotoGallery();
+          });
+          previewGrid.appendChild(box);
+        });
+      }
+
+      function handleSelectedFiles(fileList) {
+        var files = Array.from(fileList || []);
+        if (files.length === 0) return;
+        for (var i = 0; i < files.length; i++) {
+          var err = validatePhoto(files[i]);
+          if (err) {
+            showStatus(err, 'error');
+            return;
+          }
+        }
+        statusBox.classList.add('hidden');
+        if (submitStatusBox) submitStatusBox.classList.add('hidden');
+        files.forEach(function (file) {
+          compressImageFile(file).then(function (res) {
+            pendingFiles.push({ file: res.file, dataUrl: res.dataUrl });
+            renderPhotoGallery();
+            syncEmbedHeight();
+          });
+        });
+      }
+
+      fileInput.addEventListener('change', function () {
+        handleSelectedFiles(this.files);
+        this.value = '';
+      });
+
+      var photoDropzone = document.getElementById('photo-dropzone');
+      if (photoDropzone) {
+        photoDropzone.addEventListener('click', function () { fileInput.click(); });
+        photoDropzone.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fileInput.click(); }
+        });
+        photoDropzone.addEventListener('dragover', function (ev) {
+          ev.preventDefault();
+          photoDropzone.classList.add('is-dragover');
+        });
+        photoDropzone.addEventListener('dragleave', function () {
+          photoDropzone.classList.remove('is-dragover');
+        });
+        photoDropzone.addEventListener('drop', function (ev) {
+          ev.preventDefault();
+          photoDropzone.classList.remove('is-dragover');
+          if (ev.dataTransfer && ev.dataTransfer.files) {
+            handleSelectedFiles(ev.dataTransfer.files);
+          }
+        });
+      }
+
+      async function checkSession() {
+        var res = await client.auth.getSession();
+        var session = res.data && res.data.session;
+        if (session && session.user && session.user.email === ADMIN_EMAIL) {
+          authSection.classList.add('hidden');
+          dashSection.classList.remove('hidden');
+          logoutBtn.classList.remove('hidden');
+          if (typeof autoResizeAboutBox === 'function') autoResizeAboutBox();
+          if (typeof window.centerPreviewAds === 'function') setTimeout(window.centerPreviewAds, 30);
+      window.centerPreviewAds = function () {
+        var el = document.getElementById('mlp-top-ads');
+        if (!el || !el.clientWidth) return;
+        var origCount = Number(el.dataset.origCount || 10);
+        var cards = el.children;
+        if (cards.length >= origCount * 3) {
+          var midIdx = origCount;
+          var leftCard = cards[midIdx];
+          var rightCard = cards[midIdx + 1];
+          var pairLeft = leftCard.offsetLeft;
+          var pairWidth = (rightCard.offsetLeft + rightCard.offsetWidth) - pairLeft;
+          el.scrollLeft = Math.max(0, pairLeft - (el.clientWidth - pairWidth) / 2);
+        }
+      };
+
+      (function initPreviewAdsCarousel() {
+        var el = document.getElementById('mlp-top-ads');
+        if (!el || el.dataset.carouselInit) return;
+        el.dataset.carouselInit = '1';
+        var origItems = Array.prototype.slice.call(el.children);
+        el.dataset.origCount = String(origItems.length);
+        origItems.forEach(function (node) { el.appendChild(node.cloneNode(true)); });
+        for (var i = origItems.length - 1; i >= 0; i--) {
+          el.insertBefore(origItems[i].cloneNode(true), el.firstChild);
+        }
+        setTimeout(window.centerPreviewAds, 60);
+        window.addEventListener('resize', window.centerPreviewAds);
+
+        function wrapScroll() {
+          var count = origItems.length;
+          if (el.children.length < count * 3 || !el.clientWidth) return;
+          var setW = el.children[count].offsetLeft - el.children[0].offsetLeft;
+          if (setW <= 0) return;
+          if (el.scrollLeft < setW * 0.5) {
+            el.scrollLeft += setW;
+            if (isDown) scrollStart += setW;
+          } else if (el.scrollLeft >= setW * 1.5) {
+            el.scrollLeft -= setW;
+            if (isDown) scrollStart -= setW;
+          }
+        }
+
+        var isDown = false, startX = 0, scrollStart = 0;
+        el.addEventListener('scroll', wrapScroll, { passive: true });
+        el.addEventListener('mousedown', function (e) {
+          isDown = true;
+          startX = e.pageX - el.getBoundingClientRect().left;
+          scrollStart = el.scrollLeft;
+          el.style.cursor = 'grabbing';
+        });
+        window.addEventListener('mouseup', function () {
+          if (!isDown) return;
+          isDown = false;
+          el.style.cursor = 'grab';
+        });
+        el.addEventListener('mousemove', function (e) {
+          if (!isDown) return;
+          e.preventDefault();
+          var x = e.pageX - el.getBoundingClientRect().left;
+          el.scrollLeft = scrollStart - (x - startX);
+          wrapScroll();
+        });
+      })();
+          loadArticles();
+          if (!isEmbed && typeof loadSiteSettings === 'function') loadSiteSettings();
+        } else {
+          if (session) await client.auth.signOut();
+          authSection.classList.remove('hidden');
+          dashSection.classList.add('hidden');
+          logoutBtn.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('login-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var username = document.getElementById('login-username').value.trim().toLowerCase();
+        var password = document.getElementById('login-password').value;
+        if (username !== 'media') {
+          return showStatus('Username tidak valid.', 'error');
+        }
+        var res = await client.auth.signInWithPassword({ email: ADMIN_EMAIL, password: password });
+        if (res.error) return showStatus('Login gagal: Username atau password salah.', 'error');
+        statusBox.classList.add('hidden');
+        checkSession();
+      });
+
+      logoutBtn.addEventListener('click', async function () {
+        logoutBtn.disabled = true;
+        try {
+          await client.auth.signOut({ scope: 'local' });
+        } catch (_) {}
+        try {
+          Object.keys(localStorage).forEach(function (k) {
+            if (k.indexOf('sb-') === 0 && k.indexOf('auth-token') !== -1) {
+              localStorage.removeItem(k);
+            }
+          });
+        } catch (_) {}
+        logoutBtn.disabled = false;
+        authSection.classList.remove('hidden');
+        dashSection.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        statusBox.classList.add('hidden');
+        if (typeof resetFormMode === 'function') resetFormMode();
+      });
+
+      var allArticles = [];
+      var editingRow = null;
+      var cancelEditBtn = document.getElementById('cancel-edit-btn');
+      var submitBtn = document.getElementById('submit-btn');
+      var searchInput = document.getElementById('filter-search');
+
+      var contentInput = document.getElementById('art-content');
+      var detectedTitleBox = document.getElementById('detected-title-preview');
+      var detectedTitleText = document.getElementById('detected-title-text');
+      var userEditedCategories = false;
+
+      var CATEGORY_KEYWORDS = {
+        'kabar-daerah': ['kabupaten', 'kota', 'kecamatan', 'desa', 'kelurahan', 'camat', 'bupati', 'walikota', 'wali kota', 'gubernur', 'pemkab', 'pemkot', 'pemprov', 'daerah', 'sumut', 'sumsel', 'lampung', 'jabar', 'jatim', 'jateng', 'banten', 'riau', 'jambi', 'bengkulu', 'kaltim', 'berau', 'ntt', 'sulteng', 'tabagsel', 'tapanuli', 'mandailing', 'deli serdang', 'binjai', 'langkat', 'labuhan batu', 'padang', 'palembang', 'bandung', 'way kanan', 'pringsewu', 'tanggamus', 'pesawaran', 'mesuji', 'muara enim', 'medan', 'bandar lampung'],
+        'internasional': ['internasional', 'dunia', 'luar negeri', 'pbb', 'asean', 'amerika', 'china', 'tiongkok', 'rusia', 'ukraina', 'palestina', 'israel', 'gaza', 'eropa', 'jepang', 'korea', 'malaysia', 'singapura', 'australia', 'timur tengah', 'duta besar', 'kedubes'],
+        'hukum': ['hukum', 'polisi', 'polres', 'polda', 'polsek', 'kapolres', 'kapolda', 'tni', 'kejaksaan', 'kejari', 'kejati', 'kpk', 'pengadilan', 'hakim', 'jaksa', 'pidana', 'kriminal', 'tersangka', 'terdakwa', 'ditangkap', 'narkoba', 'berantas narkoba', 'sabu', 'ganja', 'korupsi', 'suap', 'pencurian', 'pembunuhan', 'penganiayaan', 'undang-undang', 'kuasa hukum', 'pengacara', 'advokat', 'bnn'],
+        'olahraga': ['olahraga', 'sepak bola', 'sepakbola', 'timnas', 'liga', 'pssi', 'fifa', 'badminton', 'bulutangkis', 'basket', 'voli', 'futsal', 'atlet', 'pertandingan', 'turnamen', 'juara', 'medali', 'stadion', 'pelatih', 'sea games', 'olimpiade', 'motogp'],
+        'pendidikan': ['pendidikan', 'sekolah', 'sdn', 'smp', 'sma', 'smk', 'madrasah', 'guru', 'kepala sekolah', 'siswa', 'murid', 'pelajar', 'mahasiswa', 'kampus', 'universitas', 'rektor', 'dosen', 'kuliah', 'beasiswa', 'kurikulum', 'disdik', 'kemendikbud', 'pesantren'],
+        'ekonomi': ['ekonomi', 'bisnis', 'keuangan', 'rupiah', 'inflasi', 'harga', 'sembako', 'pasar', 'umkm', 'investasi', 'saham', 'bank', 'ojk', 'pajak', 'apbn', 'apbd', 'ekspor', 'impor', 'industri', 'perdagangan', 'pertanian', 'sawit', 'tambang', 'energi', 'bbm'],
+        'opini': ['opini', 'tajuk', 'editorial', 'kolom', 'sudut pandang', 'refleksi', 'catatan redaksi', 'pendapat'],
+        'nasional': ['nasional', 'indonesia', 'presiden', 'wapres', 'dpr', 'mpr', 'dpd', 'menteri', 'kementerian', 'jakarta', 'ikn', 'nusantara', 'pemerintah pusat', 'knpi']
+      };
+
+      function detectCategorySlugs(title, content) {
+        var tLow = ' ' + String(title || '').toLowerCase() + ' ';
+        var cLow = ' ' + String(content || '').toLowerCase() + ' ';
+        var scores = [];
+        Object.keys(CATEGORY_KEYWORDS).forEach(function (slug) {
+          var score = 0;
+          CATEGORY_KEYWORDS[slug].forEach(function (kw) {
+            var re = new RegExp('(?:^|[^a-z0-9])' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z0-9])', 'i');
+            if (re.test(tLow)) score += 3;
+            if (re.test(cLow)) score += 1;
+          });
+          if (score > 0) scores.push({ slug: slug, score: score });
+        });
+        scores.sort(function (a, b) { return b.score - a.score; });
+        if (scores.length === 0) return ['nasional'];
+        var topScore = scores[0].score;
+        var picked = scores.filter(function (s, idx) {
+          return idx === 0 || (idx < 3 && s.score >= Math.max(2, Math.floor(topScore * 0.5)));
+        }).map(function (s) { return s.slug; });
+        return picked;
+      }
+
+      var CATEGORY_NAMES = {
+        'kabar-daerah': 'Kabar Daerah',
+        'nasional': 'Nasional',
+        'internasional': 'Internasional',
+        'hukum': 'Hukum',
+        'olahraga': 'Olahraga',
+        'pendidikan': 'Pendidikan',
+        'ekonomi': 'Ekonomi',
+        'opini': 'Opini'
+      };
+
+      function getAutoCategories(title, content) {
+        return detectCategorySlugs(title, content).map(function (slug) {
+          return { name: CATEGORY_NAMES[slug] || 'Nasional', slug: slug };
+        });
+      }
+
+      function parseUnifiedArticle(raw) {
+        var lines = String(raw || '').replace(/\r\n/g, '\n').split('\n');
+        var firstIdx = -1;
+        for (var i = 0; i < lines.length; i++) {
+          if (lines[i].trim()) { firstIdx = i; break; }
+        }
+        if (firstIdx === -1) return { title: '', content: '' };
+        var title = lines[firstIdx].trim().replace(/^(?:judul|title)\s*:\s*/i, '').trim();
+        var bodyLines = lines.slice(firstIdx + 1);
+        while (bodyLines.length > 0 && !bodyLines[0].trim()) bodyLines.shift();
+        if (bodyLines.length > 0) {
+          bodyLines[0] = bodyLines[0].replace(/^(?:isi(?:\s+berita)?|berita|content)\s*:\s*/i, '');
+        }
+        var content = bodyLines.join('\n').trim();
+        if (!content && title) {
+          var sentMatch = title.match(/^(.{15,150}?[.!?])\s+([\s\S]+)$/);
+          if (sentMatch) {
+            title = sentMatch[1].trim();
+            content = sentMatch[2].trim();
+          } else {
+            var words = title.split(/\s+/);
+            if (words.length > 12) {
+              title = words.slice(0, 12).join(' ');
+              content = words.slice(12).join(' ');
+            } else {
+              content = title;
+            }
+          }
+        }
+        return { title: title, content: content };
+      }
+
+      function updateDetectedTitle() {
+        if (!detectedTitleBox || !detectedTitleText) return;
+        var parsed = parseUnifiedArticle(contentInput.value);
+        if (parsed.title) {
+          detectedTitleText.textContent = parsed.title;
+          detectedTitleBox.classList.remove('hidden');
+        } else {
+          detectedTitleText.textContent = '';
+          detectedTitleBox.classList.add('hidden');
+        }
+      }
+
+      function autoResizeField(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = el.scrollHeight + 'px';
+      }
+      contentInput.addEventListener('input', function () {
+        autoResizeField(this);
+        updateDetectedTitle();
+      });
+
+      function resetFormMode() {
+        editingRow = null;
+        document.body.classList.remove('is-editing');
+        existingImages = [];
+        pendingFiles = [];
+        document.getElementById('article-form').reset();
+        renderPhotoGallery();
+        contentInput.style.height = '';
+        updateDetectedTitle();
+        submitBtn.textContent = 'Publikasikan Berita';
+        cancelEditBtn.classList.add('hidden');
+      }
+
+      function startEditArticle(row) {
+        editingRow = row;
+        document.body.classList.add('is-editing');
+        pendingFiles = [];
+        existingImages = (Array.isArray(row.images) && row.images.length > 0)
+          ? row.images.slice()
+          : (row.image_url ? [row.image_url] : []);
+        contentInput.value = (row.title || '') + (row.content ? '\n\n' + row.content : '');
+
+        fileInput.value = '';
+        renderPhotoGallery();
+        autoResizeField(contentInput);
+        updateDetectedTitle();
+
+        submitBtn.textContent = 'Simpan Perubahan';
+        cancelEditBtn.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      cancelEditBtn.addEventListener('click', resetFormMode);
+
+      function openEditArticleModal(row) {
+        if (!row) return;
+        var editPhotoFile = null;
+        var editPhotoUrl = row.image_url || '';
+        var modalEl = document.getElementById('article-modal');
+        var modalTitleLabel = document.getElementById('modal-title-label');
+        var modalHeadEl = document.getElementById('modal-head');
+        var modalFloatClose = document.getElementById('modal-float-close-btn');
+        var modalBodyEl = document.getElementById('modal-article-body');
+        var modalFootEl = document.getElementById('modal-article-foot');
+        if (!modalEl || !modalBodyEl || !modalFootEl) return;
+
+        if (modalHeadEl) modalHeadEl.classList.remove('hidden');
+        if (modalFloatClose) modalFloatClose.classList.add('hidden');
+        if (modalTitleLabel) modalTitleLabel.textContent = 'Edit Artikel';
+
+        modalBodyEl.innerHTML =
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label for="modal-edit-title">Judul Artikel</label>' +
+            '<input id="modal-edit-title" type="text" style="margin-bottom:0;" />' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label>Foto Artikel</label>' +
+            '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">' +
+              '<img id="modal-edit-img-preview" src="" alt="" style="width:120px;height:68px;object-fit:cover;border-radius:4px;border:1px solid var(--border);display:none;" />' +
+              '<div style="display:flex;gap:6px;">' +
+                '<button type="button" id="modal-edit-photo-btn" class="btn btn-ghost btn-sm">Ganti Foto</button>' +
+                '<button type="button" id="modal-edit-photo-del" class="btn btn-ghost btn-sm">Hapus Foto</button>' +
+                '<input id="modal-edit-photo-file" type="file" accept="image/*" style="display:none;" />' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:12px;">' +
+            '<label for="modal-edit-author">Penulis</label>' +
+            '<input id="modal-edit-author" type="text" style="margin-bottom:0;" />' +
+          '</div>' +
+          '<div class="settings-field" style="margin-bottom:0;">' +
+            '<label for="modal-edit-content">Isi Artikel</label>' +
+            '<textarea id="modal-edit-content" rows="8" style="margin-bottom:0;resize:vertical;"></textarea>' +
+          '</div>';
+
+        var titleEl = document.getElementById('modal-edit-title');
+        var authorEl = document.getElementById('modal-edit-author');
+        var contentEl = document.getElementById('modal-edit-content');
+        var imgPreview = document.getElementById('modal-edit-img-preview');
+        var photoBtn = document.getElementById('modal-edit-photo-btn');
+        var photoDel = document.getElementById('modal-edit-photo-del');
+        var photoFile = document.getElementById('modal-edit-photo-file');
+
+        if (titleEl) titleEl.value = row.title || '';
+        if (authorEl) authorEl.value = row.author || 'Redaksi';
+        if (contentEl) contentEl.value = row.content || '';
+        function syncModalImg(src) {
+          if (!imgPreview) return;
+          if (src) {
+            imgPreview.src = src;
+            imgPreview.style.display = 'block';
+            if (photoDel) photoDel.style.display = '';
+          } else {
+            imgPreview.src = '';
+            imgPreview.style.display = 'none';
+            if (photoDel) photoDel.style.display = 'none';
+          }
+        }
+        syncModalImg(editPhotoUrl);
+
+        if (photoBtn && photoFile) {
+          photoBtn.addEventListener('click', function () { photoFile.click(); });
+          photoFile.addEventListener('change', function () {
+            var f = photoFile.files && photoFile.files[0];
+            if (!f) return;
+            var err = validatePhoto(f);
+            if (err) return showStatus(err, 'error');
+            editPhotoFile = f;
+            var reader = new FileReader();
+            reader.onload = function (ev) { syncModalImg(ev.target.result || ''); };
+            reader.readAsDataURL(f);
+          });
+        }
+        if (photoDel) {
+          photoDel.addEventListener('click', function () {
+            editPhotoFile = null;
+            editPhotoUrl = '';
+            if (photoFile) photoFile.value = '';
+            syncModalImg('');
+          });
+        }
+
+        modalFootEl.innerHTML =
+          '<button type="button" id="modal-edit-delete-btn" class="btn btn-danger btn-sm" style="margin-right:auto;">Hapus Artikel</button>' +
+          '<button type="button" id="modal-edit-cancel-btn" class="btn btn-ghost btn-sm">Batal</button>' +
+          '<button type="button" id="modal-edit-save-btn" class="btn btn-sm">Simpan Perubahan</button>';
+        modalFootEl.classList.remove('hidden');
+
+        var saveBtn = document.getElementById('modal-edit-save-btn');
+        var cancelBtn = document.getElementById('modal-edit-cancel-btn');
+        var delBtn = document.getElementById('modal-edit-delete-btn');
+
+        function closeEditModal() {
+          modalEl.classList.add('hidden');
+          document.body.classList.remove('modal-open');
+          modalFootEl.classList.add('hidden');
+          modalFootEl.innerHTML = '';
+        }
+
+        if (cancelBtn) cancelBtn.addEventListener('click', closeEditModal);
+        if (saveBtn) {
+          saveBtn.addEventListener('click', async function () {
+            var newTitle = titleEl ? titleEl.value.trim() : '';
+            var newAuthor = (authorEl ? authorEl.value.trim() : '') || 'Redaksi';
+            var newContent = contentEl ? contentEl.value.trim() : '';
+            if (!newTitle) return showStatus('Judul artikel wajib diisi.', 'error');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Menyimpan...';
+
+            var finalImg = editPhotoUrl;
+            if (editPhotoFile) {
+              var ext = (editPhotoFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+              var imgPath = 'articles/art-' + Date.now() + '.' + ext;
+              var up = await client.storage.from('article-images').upload(imgPath, editPhotoFile, { upsert: true });
+              if (up.error) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Simpan Perubahan';
+                return showStatus('Gagal upload foto: ' + up.error.message, 'error');
+              }
+              finalImg = client.storage.from('article-images').getPublicUrl(imgPath).data.publicUrl;
+            }
+
+            var upd = await client.from('articles').update({
+              title: newTitle,
+              author: newAuthor,
+              content: newContent,
+              image_url: finalImg || null,
+              images: finalImg ? [finalImg] : []
+            }).eq('id', row.id).select();
+
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Simpan Perubahan';
+            if (upd.error) return showStatus('Gagal menyimpan artikel: ' + upd.error.message, 'error');
+            showStatus('Artikel berhasil diperbarui.', 'success');
+            closeEditModal();
+            loadArticles();
+          });
+        }
+
+        if (delBtn) {
+          delBtn.addEventListener('click', async function () {
+            if (delBtn.getAttribute('data-confirm') !== '1') {
+              delBtn.setAttribute('data-confirm', '1');
+              delBtn.textContent = 'Yakin Hapus?';
+              return;
+            }
+            delBtn.disabled = true;
+            delBtn.textContent = 'Menghapus...';
+            var d = await client.from('articles').delete().eq('id', row.id).select();
+            if (d.error) {
+              delBtn.disabled = false;
+              delBtn.textContent = 'Hapus Artikel';
+              return showStatus('Gagal menghapus: ' + d.error.message, 'error');
+            }
+            showStatus('Artikel berhasil dihapus.', 'success');
+            closeEditModal();
+            loadArticles();
+          });
+        }
+
+        modalEl.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
+      function renderArticlesList() {
+        var listEl = document.getElementById('articles-list');
+        var q = (searchInput.value || '').trim().toLowerCase();
+
+        var filtered = allArticles.filter(function (row) {
+          return !q ||
+            (row.title || '').toLowerCase().indexOf(q) !== -1 ||
+            (row.author || '').toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<p style="grid-column:1/-1;color:#777;text-align:center;padding:24px 0;">Tidak ada artikel yang sesuai filter.</p>';
+          return;
+        }
+
+        listEl.innerHTML = '';
+        filtered.forEach(function (row) {
+          var item = document.createElement('div');
+          item.className = 'article-item';
+          item.title = row.title || '';
+          item.innerHTML =
+            (row.image_url
+              ? '<img class="article-thumb" src="' + row.image_url + '" alt="" />'
+              : '<div class="article-thumb-empty">Tanpa Foto</div>') +
+            '<div class="article-info">' +
+              '<h4>' + (row.title || '').replace(/</g, '&lt;') + '</h4>' +
+            '</div>';
+
+          item.addEventListener('click', function () {
+            openEditArticleModal(row);
+          });
+          listEl.appendChild(item);
+        });
+      }
+
+      searchInput.addEventListener('input', renderArticlesList);
+
+      var selectedHeadlineIds = ['', '', '', ''];
+
+      function openPickHeadlineModal(slotIdx) {
+        var modalEl = document.getElementById('article-modal');
+        var modalTitleLabel = document.getElementById('modal-title-label');
+        var modalHeadEl = document.getElementById('modal-head');
+        var modalFloatClose = document.getElementById('modal-float-close-btn');
+        var modalBodyEl = document.getElementById('modal-article-body');
+        var modalFootEl = document.getElementById('modal-article-foot');
+        if (!modalEl || !modalBodyEl || !modalFootEl) return;
+
+        if (modalHeadEl) modalHeadEl.classList.remove('hidden');
+        if (modalFloatClose) modalFloatClose.classList.add('hidden');
+        if (modalTitleLabel) modalTitleLabel.textContent = 'Pilih Berita Utama #' + (slotIdx + 1);
+
+        modalBodyEl.innerHTML =
+          '<input type="text" id="modal-hl-search" placeholder="Cari judul berita..." style="margin-bottom:12px;" />' +
+          '<div id="modal-hl-grid" class="articles-scroll" style="max-height:420px;"></div>';
+
+        modalFootEl.innerHTML = '<button type="button" id="modal-hl-close-btn" class="btn btn-ghost btn-sm">Tutup</button>';
+        modalFootEl.classList.remove('hidden');
+
+        function closePickModal() {
+          modalEl.classList.add('hidden');
+          document.body.classList.remove('modal-open');
+          modalFootEl.classList.add('hidden');
+          modalFootEl.innerHTML = '';
+        }
+
+        document.getElementById('modal-hl-close-btn').addEventListener('click', closePickModal);
+
+        var searchEl = document.getElementById('modal-hl-search');
+        var gridEl = document.getElementById('modal-hl-grid');
+
+        function renderPickGrid() {
+          var q = (searchEl.value || '').trim().toLowerCase();
+          var rows = allArticles.filter(function (a) {
+            return !q || (a.title || '').toLowerCase().indexOf(q) !== -1;
+          });
+          if (rows.length === 0) {
+            gridEl.innerHTML = '<p style="grid-column:1/-1;color:#777;text-align:center;padding:20px 0;">Tidak ada berita ditemukan.</p>';
+            return;
+          }
+          gridEl.innerHTML = '';
+          rows.forEach(function (a) {
+            var card = document.createElement('div');
+            card.className = 'article-item';
+            var isPicked = String(selectedHeadlineIds[slotIdx]) === String(a.id);
+            if (isPicked) card.style.borderColor = 'var(--navy)';
+            card.innerHTML =
+              (a.image_url
+                ? '<img class="article-thumb" src="' + a.image_url + '" alt="" />'
+                : '<div class="article-thumb-empty">Tanpa Foto</div>') +
+              '<div class="article-info"><h4>' + (a.title || '').replace(/</g, '&lt;') + '</h4></div>';
+            card.addEventListener('click', function () {
+              selectedHeadlineIds[slotIdx] = String(a.id);
+              renderHeadlineSlotsGrid();
+              closePickModal();
+            });
+            gridEl.appendChild(card);
+          });
+        }
+
+        searchEl.addEventListener('input', renderPickGrid);
+        renderPickGrid();
+
+        modalEl.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
+
+      function renderHeadlineSlotsGrid() {
+        var grid = document.getElementById('headline-slots-admin-grid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        for (var i = 0; i < 4; i++) {
+          (function (slotIdx) {
+            var artId = selectedHeadlineIds[slotIdx];
+            var art = artId ? allArticles.find(function (a) { return String(a.id) === String(artId); }) : null;
+
+            var card = document.createElement('div');
+            card.className = 'top-ad-admin-item';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'top-ad-admin-thumb';
+            if (art && art.image_url) {
+              var img = document.createElement('img');
+              img.src = art.image_url;
+              img.alt = art.title || '';
+              thumb.appendChild(img);
+            } else {
+              thumb.textContent = art ? 'Tanpa Foto' : ('Utama ' + (slotIdx + 1));
+            }
+            card.appendChild(thumb);
+
+            if (art && art.title) {
+              card.title = art.title;
+              var titleDiv = document.createElement('div');
+              titleDiv.style.cssText = 'font-size:10px;font-weight:600;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+              titleDiv.textContent = art.title;
+              card.appendChild(titleDiv);
+            }
+
+            var actions = document.createElement('div');
+            actions.className = 'top-ad-admin-actions';
+
+            var pickBtn = document.createElement('button');
+            pickBtn.type = 'button';
+            pickBtn.className = 'btn btn-ghost btn-sm';
+            pickBtn.textContent = art ? 'Ganti' : 'Pilih';
+            pickBtn.addEventListener('click', function () { openPickHeadlineModal(slotIdx); });
+            actions.appendChild(pickBtn);
+
+            if (art) {
+              var clearBtn = document.createElement('button');
+              clearBtn.type = 'button';
+              clearBtn.className = 'btn btn-ghost btn-sm';
+              clearBtn.textContent = 'Hapus';
+              clearBtn.addEventListener('click', function () {
+                selectedHeadlineIds[slotIdx] = '';
+                renderHeadlineSlotsGrid();
+              });
+              actions.appendChild(clearBtn);
+            }
+
+            card.appendChild(actions);
+            grid.appendChild(card);
+          })(i);
+        }
+      }
+
+      function populateHeadlineSelect() {
+        var hlRows = allArticles.filter(function (a) { return !!a.is_headline; });
+        var hasAnySelected = selectedHeadlineIds.some(Boolean);
+        if (!hasAnySelected && hlRows.length > 0) {
+          for (var i = 0; i < 4; i++) {
+            selectedHeadlineIds[i] = hlRows[i] ? String(hlRows[i].id) : '';
+          }
+        }
+        renderHeadlineSlotsGrid();
+      }
+
+      async function loadArticles() {
+        var listEl = document.getElementById('articles-list');
+        var res = await client.from('articles').select('*').order('created_at', { ascending: false });
+        if (res.error) {
+          listEl.innerHTML = '<p style="color:#991b1b;">Gagal memuat: ' + res.error.message + '</p>';
+          return;
+        }
+        allArticles = res.data || [];
+        renderArticlesList();
+        populateHeadlineSelect();
+      }
+
+      document.getElementById('article-form').addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var parsedArt = parseUnifiedArticle(contentInput.value);
+        var title = parsedArt.title;
+        var author = (editingRow && editingRow.author) ? editingRow.author : 'Redaksi';
+        var content = parsedArt.content;
+        var selectedCats = getAutoCategories(title, content);
+        if (!title) {
+          return showStatus('Judul berita belum terdeteksi. Tulis judul pada baris pertama.', 'error');
+        }
+        if (!content) {
+          return showStatus('Isi berita belum ada. Tulis isi berita di baris berikutnya setelah judul.', 'error');
+        }
+
+        if (!editingRow && existingImages.length + pendingFiles.length === 0) {
+          return showStatus('Silakan pilih minimal 1 foto (JPG atau PNG).', 'error');
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = editingRow ? 'Menyimpan...' : 'Mengunggah...';
+
+        try {
+          var userRes = await client.auth.getUser();
+          var activeUser = userRes.data && userRes.data.user;
+          if (!activeUser) {
+            var refRes = await client.auth.refreshSession();
+            activeUser = refRes.data && refRes.data.user;
+          }
+          if (!activeUser) {
+            showStatus('Sesi login telah berakhir. Silakan login kembali.', 'error');
+            checkSession();
+            return;
+          }
+
+          var finalImages = existingImages.slice();
+          for (var p = 0; p < pendingFiles.length; p++) {
+            var pFile = pendingFiles[p].file;
+            var ext = (pFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            var filePath = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+            var up = await client.storage.from('article-images').upload(filePath, pFile, {
+              contentType: pFile.type || 'image/jpeg',
+              upsert: false
+            });
+            if (up.error) {
+              showStatus('Upload foto gagal: ' + up.error.message, 'error');
+              return;
+            }
+            var pub = client.storage.from('article-images').getPublicUrl(filePath);
+            finalImages.push(pub.data.publicUrl);
+          }
+
+          var payload = {
+            title: title,
+            category: selectedCats[0].name,
+            category_slug: selectedCats[0].slug,
+            categories: selectedCats,
+            category_slugs: selectedCats.map(function (c) { return c.slug; }),
+            is_headline: editingRow ? !!editingRow.is_headline : false,
+            author: author,
+            image_url: finalImages[0] || null,
+            images: finalImages,
+            excerpt: content.slice(0, 160) + (content.length > 160 ? '...' : ''),
+            content: content,
+            created_at: (editingRow && editingRow.created_at) ? editingRow.created_at : new Date().toISOString()
+          };
+
+          var res;
+          if (editingRow) {
+            res = await client.from('articles').update(payload).eq('id', editingRow.id).select();
+          } else {
+            payload.slug = slugify(title);
+            payload.published = true;
+            payload.user_id = activeUser.id;
+            res = await client.from('articles').insert(payload).select();
+          }
+          if (res.error) {
+            showStatus('Gagal menyimpan artikel: ' + res.error.message, 'error');
+            return;
+          }
+          if (editingRow && (!res.data || res.data.length === 0)) {
+            showStatus('Gagal menyimpan perubahan: artikel tidak ditemukan atau tidak memiliki izin.', 'error');
+            return;
+          }
+
+          var savedRow = (res.data && res.data[0]) || Object.assign({}, payload, { slug: editingRow ? editingRow.slug : payload.slug });
+          if (submitStatusBox) submitStatusBox.classList.add('hidden');
+          showStatus(editingRow ? 'Perubahan artikel berhasil disimpan!' : 'Artikel berhasil dipublikasikan!', 'success');
+          if (submitStatusBox) submitStatusBox.classList.add('hidden');
+          resetFormMode();
+          loadArticles();
+          openArticleModal(savedRow, true);
+        } catch (err) {
+          showStatus('Terjadi kesalahan saat publikasi: ' + (err && err.message ? err.message : String(err)), 'error');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = editingRow ? 'Simpan Perubahan' : 'Publikasikan Berita';
+        }
+      });
+
+      var modalEl = document.getElementById('article-modal');
+      var modalHead = document.getElementById('modal-head');
+      var modalTitleLabel = document.getElementById('modal-title-label');
+      var modalBody = document.getElementById('modal-article-body');
+      var modalFoot = document.getElementById('modal-article-foot');
+      var modalCloseBtn = document.getElementById('modal-close-btn');
+      var modalFloatCloseBtn = document.getElementById('modal-float-close-btn');
+      var previewBtn = document.getElementById('preview-btn');
+
+      var syncEmbedHeight = function () {};
+      function closeArticleModal() {
+        modalEl.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+        syncEmbedHeight();
+      }
+      modalCloseBtn.addEventListener('click', closeArticleModal);
+      if (modalFloatCloseBtn) modalFloatCloseBtn.addEventListener('click', closeArticleModal);
+      modalEl.addEventListener('click', function (ev) {
+        if (ev.target === modalEl) closeArticleModal();
+      });
+
+      function openArticleModal(artData, isPublished) {
+        var cats = Array.isArray(artData.categories) && artData.categories.length > 0
+          ? artData.categories
+          : [{ name: artData.category || 'Nasional', slug: artData.category_slug || 'nasional' }];
+        var catBadges = cats.map(function (c) {
+          return '<span style="display:inline-block;background:#C00000;color:#FFFFFF;font-size:10.5px;font-weight:700;text-transform:uppercase;padding:3px 9px;border-radius:2px;">' + (c.name || '').replace(/</g, '&lt;') + '</span>';
+        }).join(' ');
+        var tgl = new Date(artData.created_at || Date.now()).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        var authorSafe = String(artData.author || 'Redaksi').replace(/</g, '&lt;');
+        var titleSafe = String(artData.title || '(Tanpa Judul)').replace(/</g, '&lt;');
+        var bodyHtml = String(artData.content || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
+        var imgSrc = artData.image_url || '';
+        var topikLinks = cats.map(function (c) {
+          return '<span style="display:inline-block;background:#F3F4F6;border:1px solid #E5E7EB;color:#333333;font-size:11px;font-weight:700;text-transform:uppercase;padding:4px 9px;border-radius:4px;">#' + (c.name || '').replace(/</g, '&lt;') + '</span>';
+        }).join(' ');
+
+        if (isPublished) {
+          if (modalHead) modalHead.classList.remove('hidden');
+          if (modalFloatCloseBtn) modalFloatCloseBtn.classList.add('hidden');
+          modalTitleLabel.textContent = 'Artikel Berhasil Dipublikasikan';
+        } else {
+          if (modalHead) modalHead.classList.add('hidden');
+          if (modalFloatCloseBtn) modalFloatCloseBtn.classList.remove('hidden');
+        }
+        modalBody.innerHTML =
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">' + catBadges + '</div>' +
+          '<h1 style="margin:0 0 10px;color:#333333;font-size:21px;line-height:1.3;">' + titleSafe + '</h1>' +
+          '<div style="margin-bottom:14px;color:#666666;font-size:12px;">' + tgl + '</div>' +
+          '<div style="display:flex;align-items:center;gap:9px;margin:0 0 14px;">' +
+            '<div style="width:32px;height:32px;border-radius:50%;background:#9CA3AF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' +
+              '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>' +
+            '</div>' +
+            '<div>' +
+              '<div style="font-size:9px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:#780000;line-height:1.2;">JURNALIS</div>' +
+              '<div style="display:flex;align-items:center;gap:5px;margin-top:1px;">' +
+                '<span style="font-size:12px;font-weight:700;color:#333333;line-height:1.2;">' + authorSafe + '</span>' +
+                '<span style="width:13px;height:13px;border-radius:50%;background:#C00000;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:700;">&#10003;</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          (imgSrc ? '<div style="margin-bottom:16px;"><img src="' + imgSrc + '" alt="" style="width:100%;max-height:360px;object-fit:cover;border-radius:4px;"></div>' : '') +
+          '<div style="color:#333333;font-size:13.5px;line-height:1.7;">' + bodyHtml + '</div>' +
+          '<div style="margin-top:18px;padding-top:12px;border-top:1px solid #EAEAEA;display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +
+            '<span style="font-size:11px;font-weight:700;color:#666666;text-transform:uppercase;">TOPIK:</span>' + topikLinks +
+          '</div>';
+
+        if (isPublished && artData.slug) {
+          var shareOrigin = (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') ? 'https://mediainfopublik.my.id' : window.location.origin;
+          var shareUrl = shareOrigin + '/berita/' + encodeURIComponent(artData.slug);
+          modalFoot.classList.remove('hidden');
+          modalFoot.innerHTML =
+            '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;">' +
+              '<span style="font-size:11px;font-weight:700;letter-spacing:0.6px;color:#666666;text-transform:uppercase;margin-right:2px;">BAGIKAN:</span>' +
+              '<a href="https://wa.me/?text=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.77 14.07c-.24.68-1.4 1.3-1.94 1.38-.49.07-1.12.1-1.8-.11-.42-.13-.95-.31-1.64-.61-2.88-1.25-4.76-4.15-4.9-4.34-.14-.19-1.17-1.56-1.17-2.97 0-1.41.74-2.1 1-2.39.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.58.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.38-.24.64-.14.26.1 1.67.79 1.96.93.29.14.48.22.55.34.07.12.07.69-.17 1.37z"/></svg>' +
+              '</a>' +
+              '<a href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl) + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke Facebook" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 13.5h2.5l1-4H14v-2c0-1.03 0-2 2-2h1.5V2.14c-.326-.043-1.557-.14-2.857-.14C11.928 2 10 3.657 10 6.7v2.8H7v4h3V22h4v-8.5z"/></svg>' +
+              '</a>' +
+              '<a href="https://twitter.com/intent/tweet?url=' + encodeURIComponent(shareUrl) + '&text=' + encodeURIComponent(artData.title || '') + '" target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke X" style="width:32px;height:32px;border-radius:50%;background:#FFFFFF;border:1px solid #D1D5DB;color:#333333;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">' +
+                '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>' +
+              '</a>' +
+              '<button type="button" id="modal-copy-btn" class="btn btn-ghost btn-sm" style="border-radius:999px;">Salin Link</button>' +
+            '</div>' +
+            '<a href="' + shareUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-sm">Buka Artikel</a>';
+          var mCopy = document.getElementById('modal-copy-btn');
+          if (mCopy) {
+            mCopy.addEventListener('click', function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl);
+              mCopy.textContent = 'Tersalin!';
+              setTimeout(function () { mCopy.textContent = 'Salin Link'; }, 2000);
+            });
+          }
+        } else {
+          modalFoot.classList.add('hidden');
+          modalFoot.innerHTML = '';
+        }
+        document.body.classList.add('modal-open');
+        modalEl.classList.remove('hidden');
+        syncEmbedHeight();
+        setTimeout(syncEmbedHeight, 60);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (isEmbed && window.parent !== window) {
+          window.parent.postMessage({ type: 'sr-admin-scroll-top' }, '*');
+        }
+      }
+
+      if (previewBtn) {
+        previewBtn.addEventListener('click', function () {
+          var parsedPrev = parseUnifiedArticle(contentInput.value);
+          var selectedCats = getAutoCategories(parsedPrev.title, parsedPrev.content);
+          var firstImg = existingImages[0] || (pendingFiles[0] ? pendingFiles[0].dataUrl : '');
+          openArticleModal({
+            title: parsedPrev.title,
+            author: (editingRow && editingRow.author) ? editingRow.author : 'Redaksi',
+            content: parsedPrev.content,
+            categories: selectedCats.length ? selectedCats : [{ name: 'Nasional', slug: 'nasional' }],
+            image_url: firstImg,
+            created_at: (editingRow && editingRow.created_at) ? editingRow.created_at : new Date().toISOString()
+          }, false);
+        });
+      }
+
+      if (isEmbed && window.parent !== window) {
+        syncEmbedHeight = function () {
+          var h = 0;
+          if (modalEl && !modalEl.classList.contains('hidden')) {
+            var card = modalEl.querySelector('.modal-card');
+            h = card ? card.scrollHeight + 32 : modalEl.scrollHeight + 32;
+          } else {
+            var mainNode = document.querySelector('main');
+            h = mainNode ? mainNode.scrollHeight : Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+          }
+          window.parent.postMessage({ type: 'sr-admin-height', height: h }, '*');
+        };
+        if (window.ResizeObserver) {
+          new ResizeObserver(syncEmbedHeight).observe(document.body);
+        }
+        window.addEventListener('resize', syncEmbedHeight);
+        window.addEventListener('load', syncEmbedHeight);
+        setTimeout(syncEmbedHeight, 100);
+      }
+
+      // --- Pengaturan Tampilan Media ---
+      var DUMMY_LOGO_URL =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="80" viewBox="0 0 220 80">' +
+            '<rect width="220" height="80" rx="6" fill="#E2E8F0"/>' +
+            '<rect x="14" y="16" width="48" height="48" rx="6" fill="#CBD5E1"/>' +
+            '<circle cx="30" cy="32" r="5" fill="#94A3B8"/>' +
+            '<path d="M18 56l12-13 9 9 7-7 12 11H18z" fill="#64748B"/>' +
+            '<text x="76" y="45" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#475569">LOGO MEDIA</text>' +
+          '</svg>'
+        );
+      var DEFAULT_SITE_SETTINGS = {
+        media_name: 'Media Info Publik',
+        whatsapp_number: '',
+        logo_url: '/assets/logo-mip.jpg?v=2',
+        primary_color: '#780000',
+        accent_color: '#C00000',
+        about_who: '',
+        kode_etik: '',
+        pedoman_media_siber: '',
+        redaksi_content: '',
+        kontak_pengaduan: '',
+        promo_ad_image: '',
+        certificate_image: '',
+        top_ads: []
+      };
+      var SITE_SETTINGS_SELECT = 'media_name,whatsapp_number,logo_url,primary_color,accent_color,about_who,kode_etik,pedoman_media_siber,redaksi_content,kontak_pengaduan,promo_ad_image,certificate_image,top_ads';
+      var pendingLogoFile = null;
+      var pendingLogoDataUrl = '';
+      var currentLogoUrl = DEFAULT_SITE_SETTINGS.logo_url;
+      var pendingCertFile = null;
+      var pendingCertDataUrl = '';
+      var currentCertUrl = '';
+      var currentTopAds = new Array(10).fill('');
+      var pendingTopAdFiles = new Array(10).fill(null);
+      var pendingTopAdDataUrls = new Array(10).fill('');
+      var topAdsAdminGrid = document.getElementById('top-ads-admin-grid');
+      var selectedPrimaryColor = DEFAULT_SITE_SETTINGS.primary_color;
+      var selectedAccentColor = DEFAULT_SITE_SETTINGS.accent_color;
+      var setForm = document.getElementById('site-settings-form');
+      var setNameInput = document.getElementById('set-media-name');
+      var setNameCount = document.getElementById('set-media-name-count');
+      var setWhatsappInput = document.getElementById('set-whatsapp-number');
+      var setLogoFileInput = document.getElementById('set-logo-file');
+      var setLogoUploadBtn = document.getElementById('set-logo-upload-btn');
+      var setLogoClearBtn = document.getElementById('set-logo-clear-btn');
+      var setLogoPreview = document.getElementById('set-logo-preview');
+      var setCertFileInput = document.getElementById('set-cert-file');
+      var setCertUploadBtn = document.getElementById('set-cert-upload-btn');
+      var setCertClearBtn = document.getElementById('set-cert-clear-btn');
+      var setCertPreview = document.getElementById('set-cert-preview');
+      var setCertEmpty = document.getElementById('set-cert-empty');
+      var setStatusBox = document.getElementById('settings-status-box');
+      var saveSettingsBtn = document.getElementById('save-settings-btn');
+      var previewBarWrap = document.getElementById('preview-bar-wrap');
+      var previewBarNav = document.getElementById('preview-bar-nav');
+      var previewNavHome = document.getElementById('preview-nav-home');
+      var previewBarLogo = document.getElementById('preview-bar-logo');
+      var previewSearchBtn = document.getElementById('preview-search-btn');
+      var previewMenuBtn = document.getElementById('preview-menu-btn');
+      var previewFooter = document.getElementById('preview-footer');
+      var previewFooterLogo = document.getElementById('preview-footer-logo');
+      var previewFooterMediaName = document.getElementById('preview-footer-media-name');
+      var previewFooterAccent = document.getElementById('preview-footer-accent');
+      var previewFooterCopy = document.getElementById('preview-footer-copy');
+      var setAboutWho = document.getElementById('set-about-who');
+      var setKodeEtik = document.getElementById('set-kode-etik');
+      var setPedomanSiber = document.getElementById('set-pedoman-siber');
+      var setRedaksi = document.getElementById('set-redaksi');
+      var setKontakPengaduan = document.getElementById('set-kontak-pengaduan');
+
+      function normalizeHex(val, fallback) {
+        var v = String(val || '').trim();
+        if (/^#[0-9a-f]{6}$/i.test(v)) return v.toUpperCase();
+        return fallback;
+      }
+
+      function showSettingsStatus(msg, type, targetBox) {
+        var box = targetBox || setStatusBox;
+        if (!box) return;
+        box.textContent = msg;
+        box.className = 'alert ' + (type || 'info');
+        box.classList.remove('hidden');
+      }
+
+      function applyAdminAppearance(s) {
+        if (!s || typeof s !== 'object') return;
+        var name = typeof s.media_name === 'string' ? s.media_name.trim().slice(0, 20) : DEFAULT_SITE_SETTINGS.media_name;
+        var logo = (s.logo_url || '').trim() || DEFAULT_SITE_SETTINGS.logo_url;
+        var primary = normalizeHex(s.primary_color, DEFAULT_SITE_SETTINGS.primary_color);
+        var accent = normalizeHex(s.accent_color, DEFAULT_SITE_SETTINGS.accent_color);
+
+        document.documentElement.style.setProperty('--navy', primary);
+        document.documentElement.style.setProperty('--deep-navy', primary);
+        document.documentElement.style.setProperty('--gold', accent);
+        document.documentElement.style.setProperty('--gold-hover', accent);
+
+        document.title = name ? ('Admin Redaksi — ' + name) : 'Admin Redaksi';
+        var headerBrandName = document.querySelector('header .brand strong');
+        var headerBrandImg = document.querySelector('header .brand img');
+        if (headerBrandName) headerBrandName.textContent = name;
+        if (headerBrandImg) {
+          headerBrandImg.src = logo;
+          headerBrandImg.alt = name;
+        }
+        document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]').forEach(function (lnk) {
+          lnk.href = logo;
+        });
+      }
+
+      function syncPresetActiveState() {
+        document.querySelectorAll('#theme-presets .theme-preset-btn').forEach(function (btn) {
+          var p = normalizeHex(btn.getAttribute('data-primary'), '');
+          var a = normalizeHex(btn.getAttribute('data-accent'), '');
+          btn.classList.toggle('is-active', p === selectedPrimaryColor && a === selectedAccentColor);
+        });
+      }
+
+      function updateSettingsPreview() {
+        if (setNameInput && setNameInput.value.length > 20) {
+          setNameInput.value = setNameInput.value.slice(0, 20);
+        }
+        if (setNameCount) setNameCount.textContent = (setNameInput ? setNameInput.value.length : 0) + '/20';
+        var logo = pendingLogoDataUrl || currentLogoUrl || DEFAULT_SITE_SETTINGS.logo_url;
+        var primary = normalizeHex(selectedPrimaryColor, DEFAULT_SITE_SETTINGS.primary_color);
+        var accent = normalizeHex(selectedAccentColor, DEFAULT_SITE_SETTINGS.accent_color);
+
+        if (setLogoPreview) setLogoPreview.src = logo;
+        if (previewBarLogo) previewBarLogo.src = logo;
+        var certSrc = pendingCertDataUrl || currentCertUrl || '';
+        if (setCertPreview && setCertEmpty && setCertClearBtn && setCertUploadBtn) {
+          if (certSrc) {
+            setCertPreview.src = certSrc;
+            setCertPreview.classList.remove('hidden');
+            setCertEmpty.classList.add('hidden');
+            setCertClearBtn.classList.remove('hidden');
+            setCertUploadBtn.textContent = 'Ganti';
+          } else {
+            setCertPreview.src = '';
+            setCertPreview.classList.add('hidden');
+            setCertEmpty.classList.remove('hidden');
+            setCertClearBtn.classList.add('hidden');
+            setCertUploadBtn.textContent = 'Upload';
+          }
+        }
+        if (previewBarWrap) previewBarWrap.style.background = primary;
+        if (previewBarNav) previewBarNav.style.background = accent;
+        if (previewNavHome) previewNavHome.style.background = primary;
+        if (previewSearchBtn) previewSearchBtn.style.background = accent;
+        if (previewMenuBtn) previewMenuBtn.style.background = accent;
+        var previewMediaName = setNameInput ? setNameInput.value.trim().slice(0, 20) : '';
+        if (previewFooter) previewFooter.style.borderTopColor = accent;
+        if (previewFooterLogo) previewFooterLogo.src = logo;
+        if (previewFooterMediaName) previewFooterMediaName.textContent = previewMediaName || 'kami';
+        if (previewFooterAccent) previewFooterAccent.style.background = accent;
+        if (previewFooterCopy) {
+          previewFooterCopy.textContent = previewMediaName
+            ? ('\u00A9 2026 ' + previewMediaName + '. Seluruh hak cipta dilindungi.')
+            : '\u00A9 2026. Seluruh hak cipta dilindungi.';
+        }
+        syncPresetActiveState();
+        syncTopAdsPreview();
+      }
+
+      function syncTopAdsPreview() {
+        var el = document.getElementById('mlp-top-ads');
+        if (!el) return;
+        var uploaded = [];
+        for (var u = 0; u < 10; u++) {
+          var sUrl = pendingTopAdDataUrls[u] || currentTopAds[u] || '';
+          if (sUrl) uploaded.push(sUrl);
+        }
+        var children = el.children;
+        for (var i = 0; i < children.length; i++) {
+          var idx = i % 10;
+          if (uploaded.length > 0) {
+            var src = uploaded[idx % uploaded.length];
+            children[i].innerHTML = '<img src="' + src.replace(/"/g, '&quot;') + '" alt="Iklan ' + (idx + 1) + '" />';
+          } else {
+            children[i].textContent = 'Iklan ' + (idx + 1);
+          }
+        }
+      }
+
+      function renderTopAdsAdminGrid() {
+        if (!topAdsAdminGrid) return;
+        topAdsAdminGrid.innerHTML = '';
+        for (var i = 0; i < 10; i++) {
+          (function (slotIdx) {
+            var src = pendingTopAdDataUrls[slotIdx] || currentTopAds[slotIdx] || '';
+            var card = document.createElement('div');
+            card.className = 'top-ad-admin-item';
+
+            var thumb = document.createElement('div');
+            thumb.className = 'top-ad-admin-thumb';
+            if (src) {
+              var img = document.createElement('img');
+              img.src = src;
+              img.alt = 'Iklan ' + (slotIdx + 1);
+              thumb.appendChild(img);
+            } else {
+              thumb.textContent = 'Iklan ' + (slotIdx + 1);
+            }
+            card.appendChild(thumb);
+
+            var actions = document.createElement('div');
+            actions.className = 'top-ad-admin-actions';
+
+            var fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+
+            var upBtn = document.createElement('button');
+            upBtn.type = 'button';
+            upBtn.className = 'btn btn-ghost btn-sm';
+            upBtn.textContent = src ? 'Ganti' : 'Upload';
+            upBtn.addEventListener('click', function () { fileInput.click(); });
+
+            fileInput.addEventListener('change', function () {
+              var f = fileInput.files && fileInput.files[0];
+              if (!f) return;
+              var err = validatePhoto(f);
+              if (err) {
+                showSettingsStatus(err, 'error');
+                fileInput.value = '';
+                return;
+              }
+              pendingTopAdFiles[slotIdx] = f;
+              var reader = new FileReader();
+              reader.onload = function (ev) {
+                pendingTopAdDataUrls[slotIdx] = ev.target.result || '';
+                renderTopAdsAdminGrid();
+                syncTopAdsPreview();
+              };
+              reader.readAsDataURL(f);
+            });
+
+            actions.appendChild(upBtn);
+            actions.appendChild(fileInput);
+
+            if (src) {
+              var delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn btn-ghost btn-sm';
+              delBtn.textContent = 'Hapus';
+              delBtn.addEventListener('click', function () {
+                pendingTopAdFiles[slotIdx] = null;
+                pendingTopAdDataUrls[slotIdx] = '';
+                currentTopAds[slotIdx] = '';
+                renderTopAdsAdminGrid();
+                syncTopAdsPreview();
+              });
+              actions.appendChild(delBtn);
+            }
+
+            card.appendChild(actions);
+            topAdsAdminGrid.appendChild(card);
+          })(i);
+        }
+      }
+
+      var currentSiteSettings = Object.assign({}, DEFAULT_SITE_SETTINGS);
+
+      function autoResizeBox(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = Math.max(90, el.scrollHeight + 2) + 'px';
+      }
+
+      function autoResizeAboutBox() {
+        autoResizeBox(setAboutWho);
+        autoResizeBox(setKodeEtik);
+        autoResizeBox(setPedomanSiber);
+        autoResizeBox(setRedaksi);
+        autoResizeBox(setKontakPengaduan);
+      }
+
+      function fillSettingsForm(s) {
+        var merged = Object.assign({}, DEFAULT_SITE_SETTINGS, s || {});
+        currentSiteSettings = merged;
+        if (setNameInput) setNameInput.value = (typeof merged.media_name === 'string' ? merged.media_name : DEFAULT_SITE_SETTINGS.media_name).slice(0, 20);
+        if (setWhatsappInput) setWhatsappInput.value = typeof merged.whatsapp_number === 'string' ? merged.whatsapp_number : '';
+        currentLogoUrl = (merged.logo_url || '').trim() || DEFAULT_SITE_SETTINGS.logo_url;
+        currentCertUrl = (merged.certificate_image || '').trim();
+        selectedPrimaryColor = normalizeHex(merged.primary_color, DEFAULT_SITE_SETTINGS.primary_color);
+        selectedAccentColor = normalizeHex(merged.accent_color, DEFAULT_SITE_SETTINGS.accent_color);
+        pendingLogoFile = null;
+        pendingLogoDataUrl = '';
+        pendingCertFile = null;
+        pendingCertDataUrl = '';
+        var arrTop = Array.isArray(merged.top_ads) ? merged.top_ads : [];
+        currentTopAds = [];
+        for (var ti = 0; ti < 10; ti++) {
+          currentTopAds.push(typeof arrTop[ti] === 'string' ? arrTop[ti].trim() : '');
+        }
+        pendingTopAdFiles = new Array(10).fill(null);
+        pendingTopAdDataUrls = new Array(10).fill('');
+        renderTopAdsAdminGrid();
+        if (setAboutWho) {
+          setAboutWho.value = typeof merged.about_who === 'string' ? merged.about_who : DEFAULT_SITE_SETTINGS.about_who;
+        }
+        if (setKodeEtik) {
+          setKodeEtik.value = typeof merged.kode_etik === 'string' ? merged.kode_etik : DEFAULT_SITE_SETTINGS.kode_etik;
+        }
+        if (setPedomanSiber) {
+          setPedomanSiber.value = typeof merged.pedoman_media_siber === 'string' ? merged.pedoman_media_siber : DEFAULT_SITE_SETTINGS.pedoman_media_siber;
+        }
+        if (setRedaksi) {
+          setRedaksi.value = typeof merged.redaksi_content === 'string' ? merged.redaksi_content : '';
+        }
+        if (setKontakPengaduan) {
+          setKontakPengaduan.value = typeof merged.kontak_pengaduan === 'string' ? merged.kontak_pengaduan : '';
+        }
+        autoResizeAboutBox();
+        updateSettingsPreview();
+      }
+
+      try {
+        var cachedSite = localStorage.getItem('mip_site_settings');
+        if (cachedSite) {
+          var parsedSite = JSON.parse(cachedSite);
+          applyAdminAppearance(parsedSite);
+          fillSettingsForm(parsedSite);
+        } else {
+          fillSettingsForm(DEFAULT_SITE_SETTINGS);
+        }
+      } catch (e) {
+        fillSettingsForm(DEFAULT_SITE_SETTINGS);
+      }
+
+      async function loadSiteSettings() {
+        var res = await client
+          .from('site_settings')
+          .select(SITE_SETTINGS_SELECT)
+          .eq('id', 'default')
+          .limit(1);
+        if (!res.error && res.data && res.data.length > 0) {
+          var row = Object.assign({}, DEFAULT_SITE_SETTINGS, res.data[0]);
+          try { localStorage.setItem('mip_site_settings', JSON.stringify(row)); } catch (e) {}
+          fillSettingsForm(row);
+          applyAdminAppearance(row);
+        }
+      }
+
+      if (setLogoUploadBtn && setLogoFileInput) {
+        setLogoUploadBtn.addEventListener('click', function () {
+          setLogoFileInput.click();
+        });
+        setLogoFileInput.addEventListener('change', function () {
+          var f = setLogoFileInput.files && setLogoFileInput.files[0];
+          if (!f) return;
+          var err = validatePhoto(f);
+          if (err) {
+            showSettingsStatus(err, 'error');
+            setLogoFileInput.value = '';
+            return;
+          }
+          pendingLogoFile = f;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingLogoDataUrl = ev.target.result || '';
+            updateSettingsPreview();
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (setLogoClearBtn) {
+        setLogoClearBtn.addEventListener('click', function () {
+          pendingLogoFile = null;
+          pendingLogoDataUrl = '';
+          currentLogoUrl = DUMMY_LOGO_URL;
+          if (setLogoFileInput) setLogoFileInput.value = '';
+          updateSettingsPreview();
+        });
+      }
+
+      if (setCertUploadBtn && setCertFileInput) {
+        setCertUploadBtn.addEventListener('click', function () {
+          setCertFileInput.click();
+        });
+        setCertFileInput.addEventListener('change', function () {
+          var f = setCertFileInput.files && setCertFileInput.files[0];
+          if (!f) return;
+          var err = validatePhoto(f);
+          if (err) {
+            showSettingsStatus(err, 'error');
+            setCertFileInput.value = '';
+            return;
+          }
+          pendingCertFile = f;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingCertDataUrl = ev.target.result || '';
+            updateSettingsPreview();
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (setCertClearBtn) {
+        setCertClearBtn.addEventListener('click', function () {
+          pendingCertFile = null;
+          pendingCertDataUrl = '';
+          currentCertUrl = '';
+          if (setCertFileInput) setCertFileInput.value = '';
+          updateSettingsPreview();
+        });
+      }
+
+
+      if (setLogoClearBtn) {
+        setLogoClearBtn.addEventListener('click', function () {
+          pendingLogoFile = null;
+          pendingLogoDataUrl = '';
+          currentLogoUrl = DUMMY_LOGO_URL;
+          if (setLogoFileInput) setLogoFileInput.value = '';
+          updateSettingsPreview();
+        });
+      }
+
+      if (setCertUploadBtn && setCertFileInput) {
+        setCertUploadBtn.addEventListener('click', function () {
+          setCertFileInput.click();
+        });
+        setCertFileInput.addEventListener('change', function () {
+          var f = setCertFileInput.files && setCertFileInput.files[0];
+          if (!f) return;
+          var err = validatePhoto(f);
+          if (err) {
+            showSettingsStatus(err, 'error');
+            setCertFileInput.value = '';
+            return;
+          }
+          pendingCertFile = f;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            pendingCertDataUrl = ev.target.result || '';
+            updateSettingsPreview();
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      if (setCertClearBtn) {
+        setCertClearBtn.addEventListener('click', function () {
+          pendingCertFile = null;
+          pendingCertDataUrl = '';
+          currentCertUrl = '';
+          if (setCertFileInput) setCertFileInput.value = '';
+          updateSettingsPreview();
+        });
+      }
+
+      if (setPromoClearBtn) {
+        setPromoClearBtn.addEventListener('click', function () {
+          pendingPromoFile = null;
+          pendingPromoDataUrl = '';
+          currentPromoUrl = '';
+          currentTopAds = new Array(10).fill('');
+          pendingTopAdFiles = new Array(10).fill(null);
+          pendingTopAdDataUrls = new Array(10).fill('');
+          renderTopAdsAdminGrid();
+          if (setPromoFileInput) setPromoFileInput.value = '';
+          updateSettingsPreview();
+        });
+      }
+
+      if (setNameInput) setNameInput.addEventListener('input', updateSettingsPreview);
+      if (setAboutWho) setAboutWho.addEventListener('input', autoResizeAboutBox);
+      if (setKodeEtik) setKodeEtik.addEventListener('input', autoResizeAboutBox);
+      if (setPedomanSiber) setPedomanSiber.addEventListener('input', autoResizeAboutBox);
+      if (setRedaksi) setRedaksi.addEventListener('input', autoResizeAboutBox);
+      if (setKontakPengaduan) setKontakPengaduan.addEventListener('input', autoResizeAboutBox);
+      window.addEventListener('resize', autoResizeAboutBox);
+
+      document.querySelectorAll('#theme-presets .theme-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedPrimaryColor = normalizeHex(btn.getAttribute('data-primary'), DEFAULT_SITE_SETTINGS.primary_color);
+          selectedAccentColor = normalizeHex(btn.getAttribute('data-accent'), DEFAULT_SITE_SETTINGS.accent_color);
+          updateSettingsPreview();
+        });
+      });
+
+      async function saveSettingsPayload(partialPayload, targetBox, successMsg) {
+        var fullPayload = Object.assign({}, DEFAULT_SITE_SETTINGS, currentSiteSettings, partialPayload);
+        try { localStorage.setItem('mip_site_settings', JSON.stringify(fullPayload)); } catch (e) {}
+        applyAdminAppearance(fullPayload);
+        fillSettingsForm(fullPayload);
+
+        var upRes = await client
+          .from('site_settings')
+          .upsert(Object.assign({ id: 'default', updated_at: new Date().toISOString() }, fullPayload), { onConflict: 'id' })
+          .select();
+
+        if (upRes.error) {
+          showSettingsStatus(
+            'Tersimpan di browser ini, namun gagal menyimpan ke database lokal (' + upRes.error.message + ').',
+            'info',
+            targetBox
+          );
+          return;
+        }
+        showSettingsStatus(successMsg || 'Pengaturan tampilan media berhasil disimpan!', 'success', targetBox);
+      }
+
+      if (setForm) {
+        setForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          if (setStatusBox) setStatusBox.classList.add('hidden');
+          if (saveSettingsBtn) {
+            saveSettingsBtn.disabled = true;
+            saveSettingsBtn.textContent = 'Menyimpan...';
+          }
+
+          var finalLogoUrl = currentLogoUrl || DEFAULT_SITE_SETTINGS.logo_url;
+          if (pendingLogoFile) {
+            var ext = (pendingLogoFile.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png';
+            var logoPath = 'branding/logo-' + Date.now() + '.' + ext;
+            var upLogo = await client.storage.from('article-images').upload(logoPath, pendingLogoFile, {
+              cacheControl: '3600',
+              upsert: true
+            });
+            if (upLogo.error) {
+              if (saveSettingsBtn) {
+                saveSettingsBtn.disabled = false;
+                saveSettingsBtn.textContent = 'Simpan Tampilan Media';
+              }
+              return showSettingsStatus('Gagal upload logo: ' + upLogo.error.message, 'error');
+            }
+            var pubLogo = client.storage.from('article-images').getPublicUrl(logoPath);
+            finalLogoUrl = pubLogo.data.publicUrl;
+          }
+
+          var finalCertUrl = currentCertUrl || '';
+          if (pendingCertFile) {
+            var cExt = (pendingCertFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            var certPath = 'branding/sertifikat-' + Date.now() + '.' + cExt;
+            var upCert = await client.storage.from('article-images').upload(certPath, pendingCertFile, {
+              cacheControl: '3600',
+              upsert: true
+            });
+            if (upCert.error) {
+              if (saveSettingsBtn) {
+                saveSettingsBtn.disabled = false;
+                saveSettingsBtn.textContent = 'Simpan Tampilan Media';
+              }
+              return showSettingsStatus('Gagal upload sertifikat: ' + upCert.error.message, 'error');
+            }
+            var pubCert = client.storage.from('article-images').getPublicUrl(certPath);
+            finalCertUrl = pubCert.data.publicUrl;
+          }
+
+          var finalTopAds = currentTopAds.slice();
+          for (var ti = 0; ti < 10; ti++) {
+            var tFile = pendingTopAdFiles[ti];
+            if (tFile) {
+              var tExt = (tFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+              var tPath = 'promo/top-ad-' + (ti + 1) + '-' + Date.now() + '.' + tExt;
+              var upTop = await client.storage.from('article-images').upload(tPath, tFile, {
+                cacheControl: '3600',
+                upsert: true
+              });
+              if (upTop.error) {
+                if (saveSettingsBtn) {
+                  saveSettingsBtn.disabled = false;
+                  saveSettingsBtn.textContent = 'Simpan Tampilan Media';
+                }
+                return showSettingsStatus('Gagal upload Iklan ' + (ti + 1) + ': ' + upTop.error.message, 'error');
+              }
+              var pubTop = client.storage.from('article-images').getPublicUrl(tPath);
+              finalTopAds[ti] = pubTop.data.publicUrl;
+            }
+          }
+
+          var payload = {
+            media_name: setNameInput ? setNameInput.value.trim().slice(0, 20) : '',
+            whatsapp_number: setWhatsappInput ? setWhatsappInput.value.trim() : '',
+            logo_url: finalLogoUrl,
+            certificate_image: finalCertUrl,
+            promo_ad_image: '',
+            top_ads: finalTopAds,
+            primary_color: normalizeHex(selectedPrimaryColor, DEFAULT_SITE_SETTINGS.primary_color),
+            accent_color: normalizeHex(selectedAccentColor, DEFAULT_SITE_SETTINGS.accent_color),
+            about_who: setAboutWho ? setAboutWho.value.trim() : '',
+            kode_etik: setKodeEtik ? setKodeEtik.value.trim() : '',
+            pedoman_media_siber: setPedomanSiber ? setPedomanSiber.value.trim() : '',
+            redaksi_content: setRedaksi ? setRedaksi.value.trim() : '',
+            kontak_pengaduan: setKontakPengaduan ? setKontakPengaduan.value.trim() : ''
+          };
+
+          await saveSettingsPayload(payload);
+
+          if (allArticles.length > 0) {
+            var hlSet = {};
+            selectedHeadlineIds.forEach(function (id) { if (id) hlSet[String(id)] = true; });
+            for (var hi = 0; hi < allArticles.length; hi++) {
+              var aRow = allArticles[hi];
+              var shouldBeHl = !!hlSet[String(aRow.id)];
+              if (Boolean(aRow.is_headline) !== shouldBeHl) {
+                await client.from('articles').update({ is_headline: shouldBeHl }).eq('id', aRow.id).select();
+              }
+            }
+            loadArticles();
+          }
+
+          if (saveSettingsBtn) {
+            saveSettingsBtn.disabled = false;
+            saveSettingsBtn.textContent = 'Simpan Tampilan Media';
+          }
+        });
+      }
+
+      checkSession();
+    })();
+  </script>
+</body>
+</html>
