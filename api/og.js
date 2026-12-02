@@ -79,7 +79,13 @@ function injectMetaTags(html, meta) {
   html = html.replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${desc}" />`);
   html = html.replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${url}" />`);
   html = html.replace(/<meta\s+property="og:site_name"[^>]*>/i, `<meta property="og:site_name" content="${siteName}" />`);
-  html = html.replace(/<meta\s+property="og:image"[^>]*>/i, `<meta property="og:image" content="${image}" />`);
+  html = html.replace(/<meta\s+property="og:image"[^>]*>/i, `<meta property="og:image" content="${image}" />\n\t<meta property="og:image:secure_url" content="${image}" />`);
+  const imgType = /\.png(\?|$)/i.test(meta.image) ? 'image/png' : (/\.webp(\?|$)/i.test(meta.image) ? 'image/webp' : 'image/jpeg');
+  html = html.replace(/<meta\s+property="og:image:type"[^>]*>/i, `<meta property="og:image:type" content="${imgType}" />`);
+  if (type === 'article') {
+    html = html.replace(/<meta\s+property="og:image:width"[^>]*>\r?\n?/i, '');
+    html = html.replace(/<meta\s+property="og:image:height"[^>]*>\r?\n?/i, '');
+  }
   html = html.replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`);
 
   if (!/name="twitter:image"/i.test(html)) {
@@ -99,7 +105,14 @@ module.exports = async function handler(req, res) {
     const proto = (req.headers && req.headers['x-forwarded-proto']) || (host.includes('localhost') ? 'http' : 'https');
     const origin = host ? `${proto}://${host}` : DEFAULT_ORIGIN;
     const reqUrl = new URL(req.url || '/', origin);
-    const beritaSlug = (reqUrl.searchParams.get('berita') || '').trim();
+    const pParam = (reqUrl.searchParams.get('p') || '').trim();
+    let beritaSlug = (reqUrl.searchParams.get('berita') || '').trim();
+    if (!beritaSlug && reqUrl.pathname.indexOf('/berita/') === 0) {
+      beritaSlug = decodeURIComponent(reqUrl.pathname.slice(8).replace(/^\/+|\/+$/g, ''));
+    }
+    if (!beritaSlug && pParam.indexOf('/berita/') === 0) {
+      beritaSlug = decodeURIComponent(pParam.slice(8).replace(/^\/+|\/+$/g, ''));
+    }
 
     let html = getTemplateHtml();
     const settings = await fetchSiteSettings();
@@ -122,7 +135,7 @@ module.exports = async function handler(req, res) {
           title: `${article.title} — ${mediaName}`,
           description: snippet,
           image: imgUrl,
-          url: `${origin}/?berita=${encodeURIComponent(article.slug)}`,
+          url: `${origin}/berita/${encodeURIComponent(article.slug)}`,
         });
       }
     } else {
