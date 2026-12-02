@@ -11,7 +11,7 @@ const DB_PATH = path.join(DATA_DIR, 'db.json');
 const LOCAL_UPLOADS_DIR = path.join(PUBLIC_DIR, 'uploads', 'local');
 
 const ADMIN_EMAIL = 'admin@mediarakyatbersuara.my.id';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'media123';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'media';
 const activeTokens = new Set();
 
 const DEFAULT_DB = {

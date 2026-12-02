@@ -6,7 +6,7 @@ const SEED_DB_PATH = path.join(process.cwd(), 'data', 'db.json');
 const TMP_DB_PATH = path.join('/tmp', 'website-berita-db.json');
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@mediarakyatbersuara.my.id';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'media';
 const TOKEN_SECRET = process.env.ADMIN_TOKEN_SECRET || 'tamplet-web-berita-secret-2026';
 
 function signToken(email) {
