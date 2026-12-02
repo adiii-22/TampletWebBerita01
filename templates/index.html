@@ -35,7 +35,9 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
  
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=optional" rel="stylesheet" />
+<link rel="preload" as="font" type="font/woff2" href="/wp-content/themes/morenews/assets/fonts/open-sans/open-sans-regular.woff2" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="/wp-content/themes/morenews/assets/fonts/open-sans/open-sans-700.woff2" crossorigin />
 <link rel='stylesheet' id='morenews-font-oswald-css' href='/wp-content/themes/morenews/assets/fonts/css/oswald.css' media='all' />
 <link rel='stylesheet' id='morenews-font-open-sans-css' href='/wp-content/themes/morenews/assets/fonts/css/open-sans.css' media='all' />
 <style id="wp-block-library-inline-css">
@@ -1486,6 +1488,8 @@ body.custom-background { background-color: var(--sr-primary, #780000); }
     display: inline-flex !important;
   }
   .read-categories.categories-inside-image .cat-links li.meta-category a.morenews-categories {
+    background-color: var(--sr-accent, #C00000) !important;
+    color: #FFFFFF !important;
     font-size: 9px !important;
     padding: 2px 6px !important;
     line-height: 1.15 !important;
@@ -2446,6 +2450,69 @@ body.custom-background { background-color: var(--sr-primary, #780000); }
 <script>
 try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_cs.primary_color)document.documentElement.style.setProperty('--sr-primary',_cs.primary_color);if(_cs&&_cs.accent_color)document.documentElement.style.setProperty('--sr-accent',_cs.accent_color);}catch(e){}
 </script>
+<style id="sr-smooth-loading-css">
+  @keyframes srShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  @keyframes srSmoothReveal {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .sr-skel {
+    background: linear-gradient(90deg, #EEF2F6 25%, #F8FAFC 50%, #EEF2F6 75%);
+    background-size: 200% 100%;
+    animation: srShimmer 1.6s ease-in-out infinite;
+    border-radius: 3px;
+  }
+  /* Berita Utama: 100% width, 16:9 max-height 380px */
+  .sr-skel-bu { flex: 0 0 100%; width: 100%; background: #FFF; border: 1px solid #D0D0D0; overflow: hidden; display: flex; flex-direction: column; }
+  .sr-skel-bu-img { width: 100%; aspect-ratio: 16 / 9; max-height: 380px; }
+  .sr-skel-bu-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  /* Berita Terbaru: 220x145 row on desktop, full-width 180px column on mobile */
+  .sr-skel-row { display: flex; flex-direction: row; background: #FFF; border: 1px solid #D0D0D0; border-radius: 4px; overflow: hidden; }
+  .sr-skel-row-img { flex: 0 0 220px; width: 220px; height: 145px; }
+  .sr-skel-row > div:last-child { padding: 12px 16px; justify-content: center; }
+  /* Populer Topik: 1:1 square cards in 4-col / 2-col grid */
+  .sr-skel-pt-card { background: #FFF; border: 1px solid #D0D0D0; overflow: hidden; display: flex; flex-direction: column; }
+  .sr-skel-pt-img { width: 100%; aspect-ratio: 1 / 1; }
+  .sr-skel-pt-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  /* Trending & Category View: 38%x200px desktop, 135x110px mobile */
+  .sr-skel-trending { display: flex; flex-direction: row; background: #FFF; border: 1px solid #D0D0D0; border-radius: 6px; overflow: hidden; }
+  .sr-skel-trending-img { flex: 0 0 38%; width: 38%; height: 200px; }
+  .sr-skel-trending-body { flex: 1; padding: 16px 22px; border-left: 1px solid #E5E5E5; display: flex; flex-direction: column; gap: 8px; justify-content: center; }
+  /* Semua Berita: 1:1 square cards in 3-col grid on both desktop & mobile */
+  .sr-skel-card { background: #FFF; border: 1px solid #E5E5E5; border-radius: 5px; overflow: hidden; display: flex; flex-direction: column; }
+  .sr-skel-card-img { width: 100%; aspect-ratio: 1 / 1; }
+  .sr-skel-card-body { padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .sr-skel-line { height: 11px; border-radius: 3px; }
+  .sr-skel-info { background: #FFF; border: 1px solid #E5E7EB; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .sr-skel-detail { background: #FFF; border: 1px solid #E5E7EB; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+  .sr-skel-detail-img { width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; }
+  @media (max-width: 768px) {
+    .sr-skel-row { flex-direction: column; }
+    .sr-skel-row-img { flex: none; width: 100%; height: 180px; }
+    .sr-skel-row > div:last-child { padding: 12px 14px; }
+    .sr-skel-trending-img { flex: 0 0 135px; width: 135px; height: 110px; }
+    .sr-skel-trending-body { padding: 12px 14px; }
+    .sr-skel-card-body { padding: 6px 6px 8px; }
+  }
+  .sr-smooth-reveal { animation: srSmoothReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .sr-smooth-reveal > .sr-bt-card,
+  .sr-smooth-reveal > article.latest-posts-list,
+  .sr-smooth-reveal > .sr-bu-card,
+  .sr-smooth-reveal > .sr-pt-card,
+  .sr-smooth-reveal > .sr-trending-card {
+    animation: srSmoothReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sr-smooth-reveal > :nth-child(1) { animation-delay: 0ms; }
+  .sr-smooth-reveal > :nth-child(2) { animation-delay: 45ms; }
+  .sr-smooth-reveal > :nth-child(3) { animation-delay: 90ms; }
+  .sr-smooth-reveal > :nth-child(4) { animation-delay: 135ms; }
+  .sr-smooth-reveal > :nth-child(5) { animation-delay: 180ms; }
+  .sr-smooth-reveal > :nth-child(6) { animation-delay: 225ms; }
+  .sr-bu-img, .sr-bt-thumb, .sr-pt-img, .sr-trending-img, #main .aft-archive-wrapper .col-3.read-img { background-color: #EEF2F6; }
+  .sr-bu-img img, .sr-bt-thumb img, .sr-pt-img img, .sr-trending-img img, #main .aft-archive-wrapper .read-img img {
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+</style>
 </head>
 
 <body class="home blog custom-background wp-custom-logo wp-embed-responsive wp-theme-morenews wp-child-theme-gamernews hfeed  aft-sticky-header aft-default-mode aft-header-layout-side header-image-above widget-title-border-bottom default-content-layout align-content-left af-wide-layout">
@@ -2674,7 +2741,7 @@ try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_c
             <button type="button" id="sr-bu-next" class="sr-bu-btn" aria-label="Geser Kanan">&#8250;</button>
           </div>
         </div>
-        <div id="sr-berita-utama-track" class="sr-bu-track"></div>
+        <div id="sr-berita-utama-track" class="sr-bu-track"><div class="sr-skel-bu"><div class="sr-skel sr-skel-bu-img"></div><div class="sr-skel-bu-body"><div class="sr-skel sr-skel-line" style="width:85%;height:15px;"></div><div class="sr-skel sr-skel-line" style="width:55%;"></div></div></div></div>
       </div>
     </div>
   </section>
@@ -2700,7 +2767,7 @@ try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_c
     </div>
                         
 <div class="af-widget-carousel aft-carousel">
-  <div id="sr-berita-terbaru-list" class="sr-berita-terbaru-list"></div>
+  <div id="sr-berita-terbaru-list" class="sr-berita-terbaru-list"><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div><div class="sr-skel-row"><div class="sr-skel sr-skel-row-img"></div><div style="flex:1;display:flex;flex-direction:column;gap:6px;"><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div></div></div>
   <div class="af-main-navcontrols af-slick-navcontrols"></div>
 </div>        </div>
     </div>
@@ -2731,7 +2798,7 @@ try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_c
 
 
                 <div class="section-wrapper af-widget-body">
-                    <div class="af-container-row clearfix"></div>
+                    <div class="af-container-row clearfix"><div class="sr-skel-trending"><div class="sr-skel sr-skel-trending-img"></div><div class="sr-skel-trending-body"><div class="sr-skel sr-skel-line" style="width:85%;height:14px;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div><div class="sr-skel sr-skel-line" style="width:40%;"></div></div></div><div class="sr-skel-trending"><div class="sr-skel sr-skel-trending-img"></div><div class="sr-skel-trending-body"><div class="sr-skel sr-skel-line" style="width:85%;height:14px;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div><div class="sr-skel sr-skel-line" style="width:40%;"></div></div></div><div class="sr-skel-trending"><div class="sr-skel sr-skel-trending-img"></div><div class="sr-skel-trending-body"><div class="sr-skel sr-skel-line" style="width:85%;height:14px;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div><div class="sr-skel sr-skel-line" style="width:40%;"></div></div></div></div>
                 </div>
             </div>
 
@@ -2755,7 +2822,7 @@ try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_c
             <span class="heading-line-after"></span>
           </h2>
         </div>
-        <div id="sr-populer-topik-list" class="sr-populer-topik-grid"></div>
+        <div id="sr-populer-topik-list" class="sr-populer-topik-grid"><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-pt-card"><div class="sr-skel sr-skel-pt-img"></div><div class="sr-skel-pt-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div></div>
       </div>
     </div>
   </section>
@@ -2775,6 +2842,7 @@ try{var _cs=JSON.parse(localStorage.getItem('mip_site_settings')||'');if(_cs&&_c
                 <!--<div class="af-container-row">-->
 
 				        <div class="af-container-row aft-archive-wrapper morenews-customizer clearfix archive-layout-list">
+<div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div><div class="sr-skel-card"><div class="sr-skel sr-skel-card-img"></div><div class="sr-skel-card-body"><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div></div></div>
         
 
         </div>
@@ -2931,6 +2999,22 @@ var AFlocalizedTime = {"format":"en-US"};
     document.querySelectorAll('.aft-main-banner-part, .aft-frontpage-feature-section-wrapper, .af-main-banner-featured-posts, .morenews-pagination, #sr-semua-berita-heading, #sr-populer-topik-section, #sr-berita-utama-section, #sr-top-ads-placeholder').forEach(function (el) {
       el.style.display = 'none';
     });
+    var initWrap = document.querySelector('#main .aft-archive-wrapper');
+    if (initWrap) {
+      var isInfoRoute = /^\/category\/(tentang-kami|redaksi|kode-etik|pedoman-media-siber|kontak-pengaduan|iklan)(\/|$)/.test(path);
+      var isArticleDetail = !!beritaSlug;
+      if (isArticleDetail) {
+        initWrap.style.display = 'block';
+        initWrap.innerHTML = '<div class="sr-skel-detail"><div class="sr-skel sr-skel-line" style="width:75%;height:20px;"></div><div class="sr-skel sr-skel-line" style="width:40%;"></div><div class="sr-skel sr-skel-detail-img"></div><div class="sr-skel sr-skel-line" style="width:95%;"></div><div class="sr-skel sr-skel-line" style="width:90%;"></div><div class="sr-skel sr-skel-line" style="width:70%;"></div></div>';
+      } else if (isInfoRoute) {
+        initWrap.style.display = 'block';
+        initWrap.innerHTML = '<div class="sr-skel-info"><div class="sr-skel sr-skel-line" style="width:45%;height:18px;"></div><div class="sr-skel sr-skel-line" style="width:96%;"></div><div class="sr-skel sr-skel-line" style="width:92%;"></div><div class="sr-skel sr-skel-line" style="width:88%;"></div><div class="sr-skel sr-skel-line" style="width:65%;"></div></div>';
+      } else if (path.indexOf('/category/') === 0 || searchQuery) {
+        document.body.classList.add('sr-category-view');
+        var catSkel = '<div class="sr-skel-trending"><div class="sr-skel sr-skel-trending-img"></div><div class="sr-skel-trending-body"><div class="sr-skel sr-skel-line" style="width:85%;height:14px;"></div><div class="sr-skel sr-skel-line" style="width:60%;"></div><div class="sr-skel sr-skel-line" style="width:35%;"></div></div></div>';
+        initWrap.innerHTML = catSkel + catSkel + catSkel + catSkel;
+      }
+    }
   }
 
   // Load published articles from Supabase (if configured) and prepend to #main
@@ -3261,6 +3345,8 @@ var AFlocalizedTime = {"format":"en-US"};
   if (mainEl && sbRows.length > 0) {
       var activeSlugs = {};
       var archiveWrap = mainEl.querySelector('.aft-archive-wrapper') || mainEl;
+      archiveWrap.querySelectorAll('.sr-skel-card, .sr-skel-trending, .sr-skel-info, .sr-skel-detail').forEach(function (el) { el.remove(); });
+      archiveWrap.classList.add('sr-smooth-reveal');
       for (var i = sbRows.length - 1; i >= 0; i--) {
         var row = sbRows[i];
         var rowCats = getArticleCategories(row);
@@ -3335,6 +3421,7 @@ var AFlocalizedTime = {"format":"en-US"};
           if (headlineRows.length === 0 && sbRows.length > 0) {
             headlineRows = [sbRows[0]];
           }
+          beritaUtamaTrack.classList.add('sr-smooth-reveal');
           beritaUtamaTrack.innerHTML = headlineRows.map(function (r) {
             var href = '/?berita=' + encodeURIComponent(r.slug);
             var titleSafe = r.title.replace(/</g, '&lt;');
@@ -3427,6 +3514,7 @@ var AFlocalizedTime = {"format":"en-US"};
         if (beritaTerbaruList) {
           var navCtrl = document.querySelector('.aft-slider-part .af-main-navcontrols') || document.querySelector('.af-main-navcontrols');
           if (navCtrl) navCtrl.innerHTML = '';
+          beritaTerbaruList.classList.add('sr-smooth-reveal');
           beritaTerbaruList.innerHTML = sbRows.slice(0, 3).map(function (r) {
             var href = '/?berita=' + encodeURIComponent(r.slug);
             var titleSafe = r.title.replace(/</g, '&lt;');
