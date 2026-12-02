@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="/assets/local-db-client.js?v=1"></script>
-  <script src="/assets/supabase-config.js?v=2"></script>
+  <script src="/assets/local-db-client.js?v=3"></script>
+  <script src="/assets/supabase-config.js?v=3"></script>
   <style>
     :root {
       --bg: #F5F5F5;
@@ -3014,20 +3014,6 @@
           pendingCertDataUrl = '';
           currentCertUrl = '';
           if (setCertFileInput) setCertFileInput.value = '';
-          updateSettingsPreview();
-        });
-      }
-
-      if (setPromoClearBtn) {
-        setPromoClearBtn.addEventListener('click', function () {
-          pendingPromoFile = null;
-          pendingPromoDataUrl = '';
-          currentPromoUrl = '';
-          currentTopAds = new Array(10).fill('');
-          pendingTopAdFiles = new Array(10).fill(null);
-          pendingTopAdDataUrls = new Array(10).fill('');
-          renderTopAdsAdminGrid();
-          if (setPromoFileInput) setPromoFileInput.value = '';
           updateSettingsPreview();
         });
       }
