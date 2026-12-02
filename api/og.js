@@ -1,17 +1,9 @@
 const fs = require('fs');
 const path = require('path');
 
+const SUPABASE_URL = process.env.SUPABASE_URL || 'https://xeyxjyfaafontcudxebo.supabase.co';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhleXhqeWZhYWZvbnRjdWR4ZWJvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Nzc1NDEsImV4cCI6MjExMTQ1MzU0MX0.fWCHN9WRmtTuhhhpHP8yINIFV5CkaY7hRJ3ukcM-A0k';
 const DEFAULT_ORIGIN = 'http://localhost:8001';
-const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
-
-function readLocalDb() {
-  try {
-    if (!fs.existsSync(DB_PATH)) return { articles: [], site_settings: [] };
-    return JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-  } catch (_) {
-    return { articles: [], site_settings: [] };
-  }
-}
 
 let cachedHtml = null;
 
@@ -35,125 +27,104 @@ function buildSnippet(content, maxLen = 160) {
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-  if (!clean) return 'Portal Berita & Informasi Terkini';
-  return clean.length > maxLen ? clean.slice(0, maxLen - 3).trimEnd() + '...' : clean;
+  if (!clean) return 'Portal Berita & Informasi Terkini — Aktual & Berimbang';
+  return clean.length > maxLen ? `${clean.slice(0, maxLen - 3)}...` : clean;
 }
 
-function extractArticleSlug(reqUrl) {
+async function fetchSupabase(table, query) {
   try {
-    const parsed = new URL(reqUrl || '/', DEFAULT_ORIGIN);
-    const beritaParam = (parsed.searchParams.get('berita') || '').trim();
-    if (beritaParam) return beritaParam.replace(/^\/+|\/+$/g, '');
-
-    const pParam = (parsed.searchParams.get('p') || '').trim();
-    if (pParam && pParam !== '/' && !pParam.startsWith('/category/') && !pParam.startsWith('/publikasi')) {
-      return pParam.replace(/^\/+|\/+$/g, '');
-    }
-
-    const pathname = parsed.pathname.replace(/^\/+|\/+$/g, '');
-    if (
-      pathname &&
-      pathname !== 'index.html' &&
-      !pathname.startsWith('category/') &&
-      !pathname.startsWith('publikasi') &&
-      !pathname.startsWith('admin') &&
-      !pathname.startsWith('api/') &&
-      !pathname.includes('.')
-    ) {
-      const cleanSlug = pathname.startsWith('berita/') ? pathname.slice(7) : pathname;
-      return decodeURIComponent(cleanSlug.replace(/^\/+|\/+$/g, ''));
-    }
-  } catch (_) {}
-  return '';
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+      },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
 }
 
 async function fetchArticleBySlug(slug) {
-  if (!slug) return null;
-  const db = readLocalDb();
-  const rows = Array.isArray(db.articles) ? db.articles : [];
-  return rows.find((a) => a && a.slug === slug) || null;
+  const rows = await fetchSupabase(
+    'twb01_articles',
+    `slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=title,slug,excerpt,content,image_url,category&limit=1`
+  );
+  return rows[0] || null;
 }
 
 async function fetchSiteSettings() {
-  const db = readLocalDb();
-  const rows = Array.isArray(db.site_settings) ? db.site_settings : [];
-  return rows.find((s) => s && s.id === 'default') || rows[0] || null;
-}
-
-function sanitizeHexColor(hex, fallback) {
-  return /^#[0-9a-f]{6}$/i.test(String(hex || '').trim()) ? String(hex).trim() : fallback;
+  const rows = await fetchSupabase(
+    'twb01_site_settings',
+    'id=eq.default&select=media_name,logo_url&limit=1'
+  );
+  return rows[0] || null;
 }
 
 function injectMetaTags(html, meta) {
-  const titleEsc = escapeHtmlAttr(meta.title);
-  const descEsc = escapeHtmlAttr(meta.description);
-  const imageEsc = escapeHtmlAttr(meta.image);
-  const urlEsc = escapeHtmlAttr(meta.url);
-  const typeEsc = escapeHtmlAttr(meta.type);
-  const siteNameEsc = escapeHtmlAttr(meta.siteName || 'Media Info Publik');
-  const imgType = /\.png(\?|$)/i.test(meta.image) ? 'image/png' : (/\.webp(\?|$)/i.test(meta.image) ? 'image/webp' : 'image/jpeg');
+  const title = escapeHtmlAttr(meta.title);
+  const desc = escapeHtmlAttr(meta.description);
+  const image = escapeHtmlAttr(meta.image);
+  const url = escapeHtmlAttr(meta.url);
+  const siteName = escapeHtmlAttr(meta.siteName);
+  const type = escapeHtmlAttr(meta.type || 'website');
 
-  const ogBlock = [
-    `<title>${titleEsc}</title>`,
-    `<link rel="canonical" href="${urlEsc}" />`,
-    `<meta property="og:locale" content="id_ID" />`,
-    `<meta property="og:type" content="${typeEsc}" />`,
-    `<meta property="og:title" content="${titleEsc}" />`,
-    `<meta property="og:description" content="${descEsc}" />`,
-    `<meta property="og:url" content="${urlEsc}" />`,
-    `<meta property="og:site_name" content="${siteNameEsc}" />`,
-    `<meta property="og:image" content="${imageEsc}" />`,
-    `<meta property="og:image:secure_url" content="${imageEsc}" />`,
-    `<meta property="og:image:type" content="${imgType}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="${titleEsc}" />`,
-    `<meta name="twitter:description" content="${descEsc}" />`,
-    `<meta name="twitter:image" content="${imageEsc}" />`,
-  ].join('\n\t');
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
+  html = html.replace(/<meta\s+name="description"[^>]*>/i, `<meta name="description" content="${desc}" />`);
+  html = html.replace(/<meta\s+property="og:type"[^>]*>/i, `<meta property="og:type" content="${type}" />`);
+  html = html.replace(/<meta\s+property="og:title"[^>]*>/i, `<meta property="og:title" content="${title}" />`);
+  html = html.replace(/<meta\s+property="og:description"[^>]*>/i, `<meta property="og:description" content="${desc}" />`);
+  html = html.replace(/<meta\s+property="og:url"[^>]*>/i, `<meta property="og:url" content="${url}" />`);
+  html = html.replace(/<meta\s+property="og:site_name"[^>]*>/i, `<meta property="og:site_name" content="${siteName}" />`);
+  html = html.replace(/<meta\s+property="og:image"[^>]*>/i, `<meta property="og:image" content="${image}" />`);
+  html = html.replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${url}" />`);
 
-  return html.replace(/<title>[\s\S]*?<meta name="twitter:card"[^>]*>/i, ogBlock);
+  if (!/name="twitter:image"/i.test(html)) {
+    const twitterMeta = [
+      `<meta name="twitter:title" content="${title}" />`,
+      `<meta name="twitter:description" content="${desc}" />`,
+      `<meta name="twitter:image" content="${image}" />`,
+    ].join('\n\t');
+    html = html.replace(/<meta\s+name="twitter:card"[^>]*>/i, (m) => `${m}\n\t${twitterMeta}`);
+  }
+  return html;
 }
 
 module.exports = async function handler(req, res) {
   try {
-    let html = getTemplateHtml();
-    const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-    const host = (req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+    const host = (req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || '';
+    const proto = (req.headers && req.headers['x-forwarded-proto']) || (host.includes('localhost') ? 'http' : 'https');
     const origin = host ? `${proto}://${host}` : DEFAULT_ORIGIN;
+    const reqUrl = new URL(req.url || '/', origin);
+    const beritaSlug = (reqUrl.searchParams.get('berita') || '').trim();
 
-    const slug = extractArticleSlug(req.url);
-    const [article, settings] = await Promise.all([
-      slug ? fetchArticleBySlug(slug).catch(() => null) : Promise.resolve(null),
-      fetchSiteSettings().catch(() => null),
-    ]);
-
-    const mediaName = ((settings && settings.media_name && settings.media_name.trim()) || 'Media Info Publik').slice(0, 20);
+    let html = getTemplateHtml();
+    const settings = await fetchSiteSettings();
+    const mediaName = (settings && settings.media_name && settings.media_name.trim()) || 'Media Info Publik';
     let defaultLogo = (settings && settings.logo_url && settings.logo_url.trim()) || '/assets/logo-mip.jpg?v=2';
     if (defaultLogo.startsWith('/')) defaultLogo = `${origin}${defaultLogo}`;
     if (!/^https?:\/\//i.test(defaultLogo)) defaultLogo = `${origin}/assets/logo-mip.jpg?v=2`;
 
-    if (settings) {
-      const pColor = sanitizeHexColor(settings.primary_color, '#780000');
-      const aColor = sanitizeHexColor(settings.accent_color, '#C00000');
-      const themeOverride = `<style id="sr-ssr-theme">:root{--sr-primary:${pColor};--sr-accent:${aColor};}</style>`;
-      html = html.replace('</head>', `${themeOverride}\n</head>`);
-    }
+    if (beritaSlug) {
+      const article = await fetchArticleBySlug(beritaSlug);
+      if (article) {
+        let imgUrl = (article.image_url || '').trim();
+        if (imgUrl.startsWith('/')) imgUrl = `${origin}${imgUrl}`;
+        if (!/^https?:\/\//i.test(imgUrl)) imgUrl = defaultLogo;
 
-    if (article) {
-      let imgUrl = String(article.image_url || '').trim();
-      if (imgUrl.startsWith('/')) imgUrl = `${origin}${imgUrl}`;
-      if (!/^https?:\/\//i.test(imgUrl)) imgUrl = defaultLogo;
-
-      html = injectMetaTags(html, {
-        type: 'article',
-        siteName: mediaName,
-        title: `${article.title || 'Berita'} — ${mediaName}`,
-        description: buildSnippet(article.content),
-        image: imgUrl,
-        url: `${origin}/berita/${encodeURIComponent(article.slug || slug)}`,
-      });
+        const snippet = buildSnippet(article.excerpt || article.content, 160);
+        html = injectMetaTags(html, {
+          type: 'article',
+          siteName: mediaName,
+          title: `${article.title} — ${mediaName}`,
+          description: snippet,
+          image: imgUrl,
+          url: `${origin}/?berita=${encodeURIComponent(article.slug)}`,
+        });
+      }
     } else {
       html = injectMetaTags(html, {
         type: 'website',

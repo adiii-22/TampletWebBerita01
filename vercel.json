@@ -6,17 +6,10 @@
   "outputDirectory": "public",
   "functions": {
     "api/og.js": {
-      "includeFiles": "{templates/index.html,data/db.json}"
-    },
-    "api/local-api.js": {
-      "includeFiles": "data/db.json"
+      "includeFiles": "templates/index.html"
     }
   },
   "rewrites": [
-    {
-      "source": "/local-api/:path*",
-      "destination": "/api/local-api"
-    },
     {
       "source": "/admin",
       "destination": "/admin/index.html"
