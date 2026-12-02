@@ -168,6 +168,21 @@
           };
         },
         refreshSession: async function () {
+          var s = getStoredSession();
+          if (!s || !s.refresh_token) return this.getSession();
+          try {
+            var rResp = await fetch(baseUrl + '/auth/v1/token?grant_type=refresh_token', {
+              method: 'POST',
+              headers: { apikey: key, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh_token: s.refresh_token })
+            });
+            var rJson = await rResp.json();
+            if (rResp.ok && rJson && rJson.access_token) {
+              var nextSession = { access_token: rJson.access_token, refresh_token: rJson.refresh_token || s.refresh_token, user: rJson.user || s.user };
+              setStoredSession(nextSession);
+              return { data: { session: nextSession, user: nextSession.user }, error: null };
+            }
+          } catch (e) {}
           return this.getSession();
         },
         signInWithPassword: async function (creds) {
@@ -181,7 +196,7 @@
             if (!sbResp.ok || !sbJson || !sbJson.access_token) {
               return { data: { session: null, user: null }, error: { message: (sbJson && (sbJson.error_description || sbJson.msg || sbJson.message)) || 'Login gagal' } };
             }
-            var sbSession = { access_token: sbJson.access_token, user: sbJson.user };
+            var sbSession = { access_token: sbJson.access_token, refresh_token: sbJson.refresh_token || '', user: sbJson.user };
             setStoredSession(sbSession);
             return { data: { session: sbSession, user: sbJson.user }, error: null };
           } catch (e) {
@@ -223,7 +238,7 @@
                 });
                 if (!upResp.ok) {
                   var errJson = await upResp.json().catch(function () { return {}; });
-                  return { data: null, error: { message: errJson.message || 'Upload gagal' } };
+                  return { data: null, error: { message: errJson.message || errJson.error || ('Upload gagal (HTTP ' + upResp.status + ')') } };
                 }
                 return { data: { path: cleanPath }, error: null };
               } catch (e) {

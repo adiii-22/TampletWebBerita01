@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="/assets/local-db-client.js?v=3"></script>
+  <script src="/assets/local-db-client.js?v=4"></script>
   <script src="/assets/supabase-config.js?v=3"></script>
   <style>
     :root {
@@ -2356,7 +2356,8 @@
           var finalImages = existingImages.slice();
           for (var p = 0; p < pendingFiles.length; p++) {
             var pFile = pendingFiles[p].file;
-            var ext = (pFile.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+            var rawName = (pFile && pFile.name) ? pFile.name : 'photo.jpg';
+            var ext = (rawName.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
             var filePath = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
             var up = await client.storage.from('article-images').upload(filePath, pFile, {
               contentType: pFile.type || 'image/jpeg',
